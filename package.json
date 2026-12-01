@@ -1,0 +1,16 @@
+{
+  "name": "treehole-hotel-integrated",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "树洞旅馆整合版：同一前端自动识别服务器/本机模式，配套 Node.js + SQLite 后端。",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "build:offline": "node tools/build-offline.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "dependencies": {}
+}

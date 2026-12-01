@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: treehole-hotel
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: TOKEN_SECRET
+        generateValue: true
+    disk:
+      name: hotel-data
+      mountPath: /app/data
+      sizeGB: 1

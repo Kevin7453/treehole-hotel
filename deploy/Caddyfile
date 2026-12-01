@@ -1,0 +1,5 @@
+# 将 your-domain.example.com 替换为你的域名
+your-domain.example.com {
+    encode gzip
+    reverse_proxy 127.0.0.1:3000
+}

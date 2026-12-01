@@ -1,0 +1,10 @@
+data/
+node_modules/
+.git/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.log
+.DS_Store
+work/

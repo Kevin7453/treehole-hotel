@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d9eee4">
+<meta name="description" content="树洞旅馆 · 世界树1号。卡通风格的旅客入住、身份登记与管理员后台。">
+<title>树洞旅馆 · 入住登记</title>
+<style>
+  :root{
+    --ink:#40352a;
+    --ink-soft:#75614b;
+    --paper:#fffaf0;
+    --paper-2:#fff4df;
+    --cream:#f7ead3;
+    --line:#d8c2a0;
+    --line-strong:#493a2b;
+    --green:#4f7c5b;
+    --green-dark:#2f5540;
+    --green-light:#cfe6d0;
+    --green-pale:#e8f3e5;
+    --leaf:#8db78c;
+    --amber:#efb554;
+    --amber-dark:#bf7e24;
+    --coral:#e47d63;
+    --coral-dark:#b9533c;
+    --sky:#cfeae4;
+    --lav:#b9b4de;
+    --shadow:rgba(64,53,42,.18);
+    --tone-coral:#f7d8d0;
+    --tone-coral-ink:#a44d38;
+    --tone-moss:#dcebcf;
+    --tone-moss-ink:#4e7044;
+    --tone-blue:#d7e7f6;
+    --tone-blue-ink:#3f6384;
+    --tone-lav:#e3dcf7;
+    --tone-lav-ink:#65528e;
+    --tone-amber:#f8e5bd;
+    --tone-amber-ink:#91651e;
+    --tone-rose:#f5d8e3;
+    --tone-rose-ink:#8f4a63;
+    --tone-teal:#d4ece8;
+    --tone-teal-ink:#346d66;
+    --tone-slate:#dddde7;
+    --tone-slate-ink:#4c526b;
+    --font-ui:"Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    --font-display:"Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{
+    margin:0;
+    min-height:100svh;
+    color:var(--ink);
+    font-family:var(--font-ui);
+    background:
+      radial-gradient(circle at 16% 8%, rgba(255,252,240,.95) 0%, rgba(255,252,240,0) 42%),
+      radial-gradient(circle at 90% 82%, rgba(252,224,196,.7) 0%, rgba(252,224,196,0) 42%),
+      linear-gradient(150deg, #d4ebe3 0%, #e5efd7 42%, #f8e7ce 100%);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:radial-gradient(rgba(53,78,52,.055) .7px, transparent .7px);
+    background-size:16px 16px;
+    opacity:.8;
+  }
+  button{font:inherit;color:inherit}
+  button:focus-visible,input:focus-visible{outline:3px solid rgba(79,124,91,.45);outline-offset:2px}
+  a{color:inherit}
+
+  .page-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .cloud{
+    position:absolute;border-radius:999px;background:rgba(255,253,245,.58);
+    filter:blur(.2px);box-shadow:0 12px 30px rgba(255,255,255,.25);
+    animation:cloudDrift 24s ease-in-out infinite alternate;
+  }
+  .cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:inherit}
+  .cloud::before{width:54%;height:120%;left:12%;bottom:8%}
+  .cloud::after{width:40%;height:95%;right:8%;bottom:2%}
+  .cloud.c1{width:190px;height:54px;left:2%;top:9%}
+  .cloud.c2{width:140px;height:42px;right:5%;top:15%;animation-delay:-8s;opacity:.7}
+  .cloud.c3{width:110px;height:34px;left:47%;top:4%;animation-delay:-15s;opacity:.55}
+  .leaf-float{
+    position:absolute;width:26px;height:16px;border-radius:100% 0 100% 0;
+    background:linear-gradient(135deg,#85af82,#4f7c5b);
+    opacity:.55;transform:rotate(24deg);animation:leafSway 9s ease-in-out infinite;
+  }
+  .leaf-float::after{content:"";position:absolute;left:5px;top:7px;width:16px;height:1.5px;background:rgba(255,255,255,.5);transform:rotate(-18deg)}
+  .leaf-float.l1{left:7%;top:28%;animation-delay:-2s}
+  .leaf-float.l2{left:92%;top:35%;width:20px;height:12px;animation-delay:-5s}
+  .leaf-float.l3{left:80%;top:78%;width:18px;height:11px;animation-delay:-7s;opacity:.4}
+  .leaf-float.l4{left:4%;top:70%;width:22px;height:13px;animation-delay:-4s;opacity:.4}
+  @keyframes cloudDrift{from{transform:translateX(-8px)}to{transform:translateX(18px)}}
+  @keyframes leafSway{0%,100%{transform:translateY(0) rotate(24deg)}50%{transform:translateY(12px) rotate(42deg)}}
+
+  .app{
+    position:relative;
+    z-index:1;
+    min-height:100svh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:clamp(18px,3.4vw,42px);
+  }
+  .auth-shell{
+    width:min(1160px,100%);
+    display:grid;
+    grid-template-columns:1.02fr .98fr;
+    background:var(--paper);
+    border:2.5px solid var(--line-strong);
+    border-radius:34px;
+    box-shadow:11px 13px 0 rgba(73,58,43,.14), 0 34px 80px rgba(63,79,57,.2);
+    overflow:hidden;
+    min-height:min(720px,calc(100svh - 72px));
+    transition:grid-template-columns .3s ease, max-width .3s ease;
+  }
+  body.logged-in .auth-shell{grid-template-columns:.78fr 1.22fr}
+  body.logged-in.admin-mode .auth-shell{grid-template-columns:.68fr 1.32fr}
+
+  .story-panel{
+    position:relative;
+    min-width:0;
+    padding:clamp(24px,2.6vw,38px);
+    background:
+      radial-gradient(circle at 78% 14%, rgba(255,249,220,.9) 0%, rgba(255,249,220,0) 34%),
+      linear-gradient(170deg,#d9eee5 0%,#c7e3d2 48%,#e9edcd 100%);
+    border-right:2.5px solid var(--line-strong);
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    overflow:hidden;
+  }
+  .story-panel::before{
+    content:"";
+    position:absolute;width:260px;height:260px;border-radius:50%;
+    border:2px dashed rgba(64,74,53,.15);right:-100px;top:-70px;
+  }
+  .story-panel::after{
+    content:"";
+    position:absolute;left:-90px;bottom:-140px;width:300px;height:300px;border-radius:50%;
+    background:rgba(255,255,255,.18);
+  }
+  .story-brand{
+    position:relative;z-index:3;
+    display:flex;align-items:center;gap:14px;
+  }
+  .brand-logo{
+    width:52px;height:52px;border-radius:18px;
+    background:var(--green-dark);
+    border:2.5px solid var(--line-strong);
+    display:grid;place-items:center;
+    box-shadow:3px 4px 0 rgba(63,52,40,.18);
+    flex:none;
+  }
+  .brand-logo svg{width:31px;height:31px;display:block}
+  .brand-title{font-size:23px;font-weight:850;letter-spacing:.03em;line-height:1.1}
+  .brand-sub{font-size:11px;letter-spacing:.16em;color:#506448;margin-top:5px;font-weight:600}
+  .story-art{
+    position:relative;
+    z-index:1;
+    flex:1;
+    display:flex;align-items:center;justify-content:center;
+    min-height:300px;
+    margin:2px -16px -8px;
+  }
+  .story-art svg{width:100%;height:auto;max-height:520px;display:block;filter:drop-shadow(0 16px 24px rgba(63,86,57,.13))}
+  .story-foot{position:relative;z-index:3;display:flex;flex-direction:column;gap:12px}
+  .story-pills{display:flex;flex-wrap:wrap;gap:8px}
+  .story-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 11px;border-radius:999px;
+    background:rgba(255,251,240,.7);
+    border:1.5px solid rgba(73,58,43,.35);
+    font-size:11px;font-weight:700;letter-spacing:.04em;color:#40543a;
+  }
+  .story-pill i{width:7px;height:7px;border-radius:50%;background:var(--green);display:block}
+  .story-quote{
+    margin:0;font-size:12.5px;line-height:1.7;color:#506448;
+    font-weight:500;
+  }
+  .story-quote b{font-weight:800}
+
+  .panel{
+    position:relative;
+    min-width:0;
+    padding:clamp(24px,3.4vw,42px) clamp(24px,4.2vw,56px) clamp(28px,3.6vw,46px);
+    background:
+      radial-gradient(circle at 100% 0%, rgba(255,239,206,.55) 0%, rgba(255,239,206,0) 32%),
+      var(--paper);
+    display:flex;
+    flex-direction:column;
+    min-height:100%;
+  }
+  .panel-top{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    margin-bottom:clamp(18px,2.6vh,28px);
+    min-height:40px;
+  }
+  .mode-tabs{
+    display:flex;gap:3px;padding:4px;flex:none;
+    border:2px solid var(--line);
+    border-radius:999px;
+    background:#f6ebd9;
+  }
+  .mode-tab{
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    border-radius:999px;padding:9px 15px;white-space:nowrap;flex:none;
+    font-size:12.5px;font-weight:750;color:var(--ink-soft);
+    transition:background .2s,color .2s,transform .2s;
+  }
+  .mode-tab:hover{color:var(--ink)}
+  .mode-tab.is-active{background:var(--green-dark);color:#fffaf0;box-shadow:0 3px 0 rgba(47,85,64,.18)}
+  .mini-address{font-size:10px;letter-spacing:.14em;font-weight:700;color:#8c765c;white-space:nowrap}
+  .panel-meta .mini-address{display:none}
+  .view-root{flex:1;min-width:0;display:flex;flex-direction:column}
+
+  .auth-view{display:flex;flex-direction:column;flex:1;min-height:0}
+  .auth-head{margin-bottom:clamp(16px,2.2vh,24px)}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--green);
+    text-transform:uppercase;
+  }
+  .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(239,181,84,.18)}
+  .auth-head h1{
+    font-family:var(--font-display);
+    font-size:clamp(27px,3.1vw,36px);
+    line-height:1.22;margin:9px 0 7px;letter-spacing:-.02em;font-weight:850;
+  }
+  .auth-head p{margin:0;font-size:12.5px;line-height:1.75;color:var(--ink-soft);max-width:410px}
+  .segmented{
+    display:flex;gap:4px;border-radius:15px;background:#f3e7d3;
+    border:1.5px solid #e2cfb0;padding:4px;margin:0 0 17px;
+  }
+  .segment-btn{
+    flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    border-radius:11px;padding:9px 10px;font-size:12px;font-weight:750;color:#8b755c;
+    transition:.2s;
+  }
+  .segment-btn.is-active{background:#fffaf0;color:var(--green-dark);box-shadow:0 2px 5px rgba(64,53,42,.09)}
+  .form{display:flex;flex-direction:column;gap:13px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .quick-hints{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 2px}
+  .quick-hints span{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:9px;font-weight:750;letter-spacing:.02em;color:#54704f;
+    background:#edf4e7;border:1px solid #cfdfc6;border-radius:999px;padding:4px 7px;
+  }
+  .quick-hints span::before{content:"✓";font-size:8px;color:#6e9165}
+  .field label{font-size:11.5px;font-weight:800;color:#5e503f;letter-spacing:.03em}
+  .field label span{font-weight:500;color:#a28d73;margin-left:4px}
+  .input-wrap{
+    display:flex;align-items:center;gap:10px;
+    min-height:52px;padding:0 14px;
+    border:2px solid #ddc9aa;border-radius:15px;background:#fffdf8;
+    transition:border-color .2s,box-shadow .2s,background .2s;
+  }
+  .input-wrap:focus-within{border-color:var(--green);box-shadow:0 0 0 4px rgba(79,124,91,.12);background:#fff}
+  .input-wrap .field-icon{width:18px;height:18px;color:#9b8568;flex:none;display:grid;place-items:center}
+  .input-wrap .field-icon svg{width:18px;height:18px}
+  .select-wrap{
+    position:relative;display:flex;align-items:center;gap:10px;
+    min-height:52px;padding:0 14px;
+    border:2px solid #ddc9aa;border-radius:15px;background:#fffdf8;
+    transition:border-color .2s,box-shadow .2s,background .2s;
+  }
+  .select-wrap:focus-within{border-color:var(--green);box-shadow:0 0 0 4px rgba(79,124,91,.12);background:#fff}
+  .select-wrap .field-icon{width:18px;height:18px;color:#9b8568;flex:none;display:grid;place-items:center}
+  .select-wrap .field-icon svg{width:18px;height:18px}
+  .select-wrap select{
+    appearance:none;-webkit-appearance:none;border:0;outline:0;background:transparent;
+    width:100%;min-width:0;padding:14px 24px 14px 0;color:var(--ink);
+    font-size:14px;font-weight:650;cursor:pointer;
+  }
+  .select-wrap select:invalid{color:#b5a48d}
+  .select-arrow{
+    position:absolute;right:13px;top:50%;transform:translateY(-54%);
+    color:#9b8568;font-size:13px;pointer-events:none;line-height:1;
+  }
+  .role-select-hint{min-height:16px;font-size:10px;line-height:1.5;color:#998467;font-weight:600}
+  .role-select-hint.is-set{color:var(--green)}
+  .input-wrap input{
+    appearance:none;border:0;outline:0;background:transparent;
+    width:100%;min-width:0;padding:14px 0;color:var(--ink);
+    font-size:14px;font-weight:600;
+  }
+  .input-wrap input::placeholder{color:#b5a48d;font-weight:500}
+  .pwd-toggle{
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    color:#9b8568;padding:6px;margin:-6px -6px -6px 0;border-radius:8px;
+    display:grid;place-items:center;
+  }
+  .pwd-toggle:hover{color:var(--green-dark)}
+  .pwd-toggle svg{width:18px;height:18px}
+  .form-error{
+    min-height:17px;font-size:11.5px;font-weight:650;line-height:1.45;color:#b9533c;
+    display:flex;align-items:flex-start;gap:5px;
+  }
+  .form-error:empty::before{display:none}
+  .primary-btn{
+    appearance:none;cursor:pointer;border:2px solid #294b38;
+    width:100%;min-height:54px;border-radius:16px;
+    background:var(--green-dark);color:#fffaf0;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    font-size:14px;font-weight:800;letter-spacing:.06em;
+    box-shadow:0 5px 0 #244232,0 12px 22px rgba(47,85,64,.2);
+    transition:transform .16s,box-shadow .16s,background .2s;
+  }
+  .primary-btn:hover{background:#386749;transform:translateY(-1px);box-shadow:0 6px 0 #244232,0 14px 24px rgba(47,85,64,.22)}
+  .primary-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #244232,0 6px 12px rgba(47,85,64,.18)}
+  .primary-btn:disabled{cursor:not-allowed;opacity:.55;transform:none;box-shadow:0 5px 0 #244232}
+  .primary-btn svg{width:17px;height:17px}
+  .auth-foot{margin:13px 0 0;text-align:center;font-size:11.5px;color:#8b755c}
+  .auth-foot button{appearance:none;border:0;background:transparent;cursor:pointer;color:var(--green-dark);font-weight:800;padding:4px;text-decoration:underline;text-underline-offset:3px}
+  .auth-bottom-note{margin-top:auto;padding-top:18px;text-align:center;font-size:9.5px;letter-spacing:.03em;color:#b09a7e}
+  .auth-bottom-note::before{content:"✦";display:inline-block;margin-right:6px;color:#d1ad6d;font-size:8px;vertical-align:1px}
+  .hint-card{
+    margin-top:15px;padding:13px 15px 12px;border-radius:15px;
+    border:1.5px dashed #d5b987;background:linear-gradient(135deg,#fff8e9,#fff2da);
+    font-size:11px;line-height:1.65;color:#7a6247;
+  }
+  .hint-card h4{margin:0 0 6px;font-size:11px;color:#6c5438;letter-spacing:.04em}
+  .hint-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+  .hint-list li{display:flex;gap:7px;align-items:flex-start}
+  .hint-list li::before{content:"✦";color:var(--amber-dark);font-size:9px;line-height:1.7;flex:none}
+  .room-status{
+    display:flex;align-items:center;gap:7px;margin-top:2px;min-height:16px;
+    font-size:10.5px;font-weight:700;color:#998467;
+  }
+  .room-status.is-ok{color:var(--green)}
+  .room-status.is-bad{color:#b9533c}
+  .room-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+
+  /* dashboard shared */
+  .dash-view{display:flex;flex-direction:column;flex:1;gap:16px;min-width:0}
+  .dash-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+  .dash-head h1{font-family:var(--font-display);font-size:clamp(24px,2.6vw,30px);line-height:1.2;margin:6px 0 4px;font-weight:850;letter-spacing:-.02em}
+  .dash-head p{margin:0;font-size:11.5px;color:var(--ink-soft);line-height:1.6}
+  .logout-btn{
+    appearance:none;border:2px solid #d7c3a4;background:#fffaf0;cursor:pointer;
+    border-radius:12px;padding:9px 12px;font-size:11px;font-weight:750;color:#7c674e;
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+    box-shadow:0 3px 0 rgba(81,64,41,.08);
+    transition:.18s;flex:none;
+  }
+  .logout-btn:hover{border-color:var(--coral);color:var(--coral-dark);transform:translateY(-1px)}
+  .logout-btn svg{width:14px;height:14px}
+  .pass-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .id-badge{
+    position:relative;
+    background:#fffaf0;
+    border:2.5px solid var(--line-strong);
+    border-radius:20px;
+    padding:16px 16px 13px;
+    box-shadow:4px 5px 0 rgba(64,53,42,.12);
+    overflow:hidden;
+    min-height:235px;
+    display:flex;flex-direction:column;
+  }
+  .id-badge::after{
+    content:"";position:absolute;right:-24px;top:-26px;width:92px;height:92px;
+    border-radius:50%;background:var(--tone-coral);opacity:.6;
+  }
+  .lanyard-slot{
+    width:48px;height:10px;border-radius:999px;background:#efe3ce;
+    border:2px solid #cfb995;margin:-4px auto 10px;position:relative;z-index:2;
+  }
+  .badge-head{display:flex;align-items:center;gap:7px;position:relative;z-index:2;min-width:0}
+  .badge-head .mini-tree{width:22px;height:22px;border-radius:7px;background:var(--green-dark);display:grid;place-items:center;flex:none}
+  .badge-head .mini-tree svg{width:14px;height:14px}
+  .badge-head b{font-size:12px;letter-spacing:.03em}
+  .badge-head span{font-size:8px;letter-spacing:.16em;color:#967d61;margin-left:auto;white-space:nowrap}
+  .badge-body{display:flex;align-items:center;gap:12px;margin:14px 0 12px;position:relative;z-index:2}
+  .badge-photo{
+    width:64px;height:64px;border-radius:20px;
+    background:var(--tone-coral);
+    border:2.5px solid var(--line-strong);
+    display:grid;place-items:center;font-size:31px;flex:none;
+    box-shadow:2px 3px 0 rgba(64,53,42,.1);
+  }
+  .badge-person{min-width:0}
+  .badge-person small{display:block;font-size:8px;letter-spacing:.18em;color:#9b866d;margin-bottom:3px}
+  .badge-person h3{margin:0 0 5px;font-size:19px;line-height:1.15;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .role-pill{
+    display:inline-flex;align-items:center;gap:4px;
+    background:var(--tone-coral);color:var(--tone-coral-ink);
+    border-radius:999px;padding:4px 8px;font-size:9.5px;font-weight:800;letter-spacing:.04em;
+  }
+  .badge-meta{display:flex;justify-content:space-between;gap:8px;font-size:8.5px;color:#9b866d;letter-spacing:.06em;position:relative;z-index:2}
+  .barcode{
+    height:20px;margin-top:11px;position:relative;z-index:2;opacity:.48;
+    background:repeating-linear-gradient(90deg,#574632 0 1.5px,transparent 1.5px 3px,#574632 3px 4px,transparent 4px 7px);
+    border-radius:2px;
+  }
+  .room-card{
+    position:relative;overflow:hidden;border:2.5px solid #243d2e;
+    border-radius:20px;padding:16px;color:#fdf6e5;
+    background:
+      radial-gradient(circle at 82% 18%, rgba(255,235,177,.23) 0%, rgba(255,235,177,0) 35%),
+      linear-gradient(145deg,#4f7c5b 0%,#2f5540 100%);
+    box-shadow:4px 5px 0 rgba(47,85,64,.24);
+    min-height:235px;display:flex;flex-direction:column;
+  }
+  .room-card::before{
+    content:"";position:absolute;width:150px;height:150px;right:-58px;bottom:-60px;
+    border:2px dashed rgba(255,246,221,.27);border-radius:50%;
+  }
+  .room-card-top{display:flex;align-items:center;justify-content:space-between;font-size:8.5px;letter-spacing:.16em;color:#d7e8ce;position:relative;z-index:2}
+  .room-card-top b{font-size:12px;letter-spacing:.04em;color:#fff8e8}
+  .card-chip{width:27px;height:20px;border-radius:5px;background:linear-gradient(135deg,#f6df9f,#d2a24a);border:1px solid #a4772a;opacity:.9}
+  .room-main{margin:14px 0 auto;position:relative;z-index:2}
+  .room-main small{font-size:8px;letter-spacing:.22em;color:#c6dec0}
+  .room-number{font-family:var(--font-display);font-size:56px;line-height:1;font-weight:850;letter-spacing:-.02em;margin:2px 0 4px;color:#fff8e7;text-shadow:0 2px 0 rgba(29,54,40,.3)}
+  .room-main p{margin:0;font-size:10px;letter-spacing:.12em;color:#d6e7ce}
+  .room-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;position:relative;z-index:2}
+  .room-bottom b{font-size:11px;font-weight:750;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .room-bottom span{font-size:8px;letter-spacing:.15em;color:#c5dcbd;white-space:nowrap}
+  .badge-pending{border-style:dashed;opacity:.9}
+  .badge-pending .badge-photo{background:#f1e5d1;color:#a08a6f;font-size:26px}
+  .badge-pending .role-pill{background:#f1e5d1;color:#8e785d}
+  .role-tone-coral{--tone-coral:#f7d8d0;--tone-coral-ink:#a44d38}
+  .role-tone-moss{--tone-coral:#dcebcf;--tone-coral-ink:#4e7044}
+  .role-tone-blue{--tone-coral:#d7e7f6;--tone-coral-ink:#3f6384}
+  .role-tone-lav{--tone-coral:#e3dcf7;--tone-coral-ink:#65528e}
+  .role-tone-amber{--tone-coral:#f8e5bd;--tone-coral-ink:#91651e}
+  .role-tone-rose{--tone-coral:#f5d8e3;--tone-coral-ink:#8f4a63}
+  .role-tone-teal{--tone-coral:#d4ece8;--tone-coral-ink:#346d66}
+  .role-tone-slate{--tone-coral:#dddde7;--tone-coral-ink:#4c526b}
+
+  .info-card{
+    border:2px solid #e0cdae;border-radius:18px;background:#fffbF3;
+    padding:15px 17px;
+  }
+  .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+  .section-title h3{margin:0;font-size:13px;font-weight:850;letter-spacing:.02em}
+  .section-title span{font-size:9px;letter-spacing:.14em;color:#a08a70;font-weight:700}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 18px}
+  .info-item{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .info-item span{font-size:9px;letter-spacing:.08em;color:#a08a70}
+  .info-item b{font-size:12px;font-weight:750;color:#4a3c2e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .role-section{border:2px solid #dcc7a5;border-radius:20px;background:#fff9ed;padding:16px 16px 14px}
+  .role-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .role-intro h3{margin:0 0 4px;font-size:14px;font-weight:850}
+  .role-intro p{margin:0;font-size:10.5px;line-height:1.55;color:#8b755c}
+  .role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-height:290px;overflow:auto;padding:1px 2px 3px;scrollbar-width:thin}
+  .role-option{
+    appearance:none;border:2px solid #e3d2b6;background:#fffdf8;cursor:pointer;
+    border-radius:13px;padding:8px 9px;display:flex;align-items:center;gap:8px;
+    text-align:left;transition:.16s;min-width:0;
+  }
+  .role-option:hover{border-color:#c4ab85;transform:translateY(-1px)}
+  .role-option.is-selected{border-color:var(--green);background:var(--green-pale);box-shadow:0 0 0 3px rgba(79,124,91,.1)}
+  .role-emoji{width:32px;height:32px;border-radius:10px;background:#f4e7d1;display:grid;place-items:center;font-size:18px;flex:none}
+  .role-text{min-width:0;display:flex;flex-direction:column;gap:1px}
+  .role-text b{font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .role-text small{font-size:8.5px;color:#9b856b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .role-check{margin-left:auto;font-size:13px;color:var(--green);opacity:0;transform:scale(.6);transition:.16s;flex:none}
+  .role-option.is-selected .role-check{opacity:1;transform:scale(1)}
+  .role-actions{display:flex;align-items:center;gap:10px;margin-top:11px}
+  .role-actions .primary-btn{min-height:42px;font-size:12px;border-radius:13px;box-shadow:0 4px 0 #244232}
+  .role-actions .role-msg{font-size:10px;color:#9b856b;line-height:1.4}
+  .role-actions .role-msg b{color:var(--green-dark)}
+
+  /* admin */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .stat-card{
+    border:2px solid #dfcbaa;border-radius:14px;background:#fffbF3;padding:10px 10px 9px;
+    display:flex;flex-direction:column;gap:1px;min-width:0;
+  }
+  .stat-card .stat-icon{font-size:17px;line-height:1.2}
+  .stat-card b{font-size:21px;font-weight:850;line-height:1.1}
+  .stat-card span{font-size:8.5px;letter-spacing:.06em;color:#9b856b;white-space:nowrap}
+  .admin-banner{
+    display:flex;align-items:center;gap:8px;border:1.5px solid #e4c476;background:#fff6dc;
+    border-radius:12px;padding:9px 11px;font-size:10.5px;line-height:1.45;color:#7e6125;
+  }
+  .admin-banner b{font-weight:800}
+  .admin-account{
+    border:2px solid #d9c6a7;border-radius:16px;background:#fff9ed;padding:13px 15px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .admin-account h3{margin:0 0 3px;font-size:12px;font-weight:850}
+  .admin-account p{margin:0;font-size:10px;color:#927d63;line-height:1.5}
+  .small-btn{
+    appearance:none;cursor:pointer;border:1.5px solid #d2bc9b;background:#fffaf0;
+    border-radius:9px;padding:6px 9px;font-size:9.5px;font-weight:750;color:#786347;
+    white-space:nowrap;transition:.16s;flex:none;
+  }
+  .small-btn:hover{border-color:var(--green);color:var(--green-dark)}
+  .small-btn.is-checkout{border-color:#e2b9ac;color:#a44d38}
+  .small-btn.is-checkout:hover{border-color:#c96d56;background:#fff1ec;color:#933f2c}
+  .row-actions{display:flex;align-items:center;gap:4px;flex:none}
+  .primary-btn.is-danger{background:#a94e3c;border-color:#7e3528;box-shadow:0 5px 0 #743024,0 12px 22px rgba(120,45,32,.18)}
+  .primary-btn.is-danger:hover{background:#bd5b47;box-shadow:0 6px 0 #743024,0 14px 24px rgba(120,45,32,.2)}
+  .primary-btn.is-danger:active{box-shadow:0 2px 0 #743024,0 6px 12px rgba(120,45,32,.18)}
+  .checkout-summary{
+    border:1.5px dashed #dfb9a9;background:#fff3ed;border-radius:13px;
+    padding:10px 12px;margin:8px 0 13px;font-size:10.5px;line-height:1.65;color:#7d5b4a;
+  }
+  .checkout-summary b{color:#693f2e;font-weight:850}
+  .checkout-summary .checkout-room{
+    display:inline-flex;align-items:center;justify-content:center;min-width:34px;
+    padding:2px 6px;margin-right:6px;border-radius:7px;background:#fffaf0;
+    border:1px solid #d9bfae;color:#8b4d39;font-weight:850;
+  }
+  .admin-tabs{
+    display:flex;gap:4px;padding:4px;background:#f3e7d3;border:1.5px solid #e0ccb0;
+    border-radius:13px;
+  }
+  .admin-tab{
+    flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:8px 10px;border-radius:10px;font-size:11px;font-weight:750;color:#8b755c;
+    transition:.18s;
+  }
+  .admin-tab:hover{color:var(--green-dark)}
+  .admin-tab.is-active{background:#fffaf0;color:var(--green-dark);box-shadow:0 2px 5px rgba(64,53,42,.08)}
+  .admin-tab-count{
+    display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;
+    border-radius:999px;background:#e8f1e2;color:#4f7049;font-size:8px;font-weight:850;
+    margin-left:5px;padding:0 4px;vertical-align:1px;
+  }
+  .admin-tools{display:flex;gap:7px;margin-bottom:9px}
+  .search-box{
+    position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:7px;
+    border:1.5px solid #ddc9aa;border-radius:10px;background:#fffdf8;padding:0 9px;min-height:36px;
+  }
+  .search-box:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(79,124,91,.1)}
+  .search-box svg{width:14px;height:14px;color:#a08a70;flex:none}
+  .search-box input{appearance:none;border:0;outline:0;background:transparent;width:100%;min-width:0;font-size:10.5px;color:var(--ink);font-weight:600;padding:9px 0}
+  .search-box input::placeholder{color:#b5a48d;font-weight:500}
+  .admin-select{
+    appearance:none;-webkit-appearance:none;border:1.5px solid #ddc9aa;border-radius:10px;
+    background:#fffdf8;color:#786347;font-size:10px;font-weight:650;padding:0 24px 0 9px;min-height:36px;
+    cursor:pointer;max-width:130px;flex:none;
+    background-image:linear-gradient(45deg,transparent 50%,#9b8568 50%),linear-gradient(135deg,#9b8568 50%,transparent 50%);
+    background-position:calc(100% - 14px) 15px,calc(100% - 10px) 15px;
+    background-size:4px 4px,4px 4px;background-repeat:no-repeat;
+  }
+  .account-summary{font-size:9.5px;color:#a08a70;margin-bottom:3px}
+  .account-list{display:flex;flex-direction:column}
+  .account-row{
+    display:flex;align-items:center;gap:8px;padding:7px 5px;border-radius:9px;
+    transition:background .16s;min-width:0;
+  }
+  .account-row:hover{background:#fff4e2}
+  .account-row .room-badge{width:43px;height:32px;flex:none}
+  .account-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+  .account-main b{font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .account-main span{font-size:8.5px;color:#9b866c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .account-role{font-size:8px;font-weight:750;border-radius:999px;padding:2px 6px;background:#f4ead9;color:#8b755c;white-space:nowrap;flex:none}
+  .account-empty{display:none;border:1.5px dashed #d9c4a4;border-radius:12px;background:#fff7e8;text-align:center;padding:14px 10px;color:#9b866c;font-size:10px}
+  .account-empty.is-show{display:block}
+  [hidden]{display:none !important}
+
+  .room-section{border:2px solid #ddc9a7;border-radius:18px;background:#fffaf0;padding:14px 15px}
+  .floor-group + .floor-group{margin-top:13px;border-top:1px dashed #e3d2b7;padding-top:11px}
+  .floor-head{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .floor-pill{background:var(--green-dark);color:#fff8e8;border-radius:7px;padding:3px 7px;font-size:9px;font-weight:850;letter-spacing:.05em}
+  .floor-head b{font-size:10px;color:#7d684f}
+  .floor-head span{font-size:9px;color:#a08a70;margin-left:auto}
+  .occupant-row{
+    display:flex;align-items:center;gap:9px;padding:7px 6px;border-radius:10px;
+    transition:background .16s;min-width:0;
+  }
+  .occupant-row:hover{background:#fff4e2}
+  .room-badge{
+    flex:none;width:43px;height:32px;border-radius:9px;background:#eaf2e6;border:1.5px solid #b7cfb5;
+    display:flex;align-items:center;justify-content:center;color:#3f664c;
+    font-size:11px;font-weight:850;letter-spacing:.02em;
+  }
+  .occupant-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+  .occupant-main b{font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .occupant-main span{font-size:8.5px;color:#9b866c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .occupant-role{font-size:8px;font-weight:750;border-radius:999px;padding:2px 6px;background:#f4ead9;color:#8b755c;white-space:nowrap;flex:none}
+  .empty-state{
+    border:1.5px dashed #d9c4a4;border-radius:14px;background:#fff7e8;
+    text-align:center;padding:18px 12px;color:#9b866c;font-size:10.5px;line-height:1.6;
+  }
+  .empty-state .empty-emoji{font-size:26px;display:block;margin-bottom:4px;opacity:.8}
+  .panel-foot-note{margin-top:auto;padding-top:13px;text-align:center;font-size:9px;color:#b09a7e;letter-spacing:.02em}
+
+  /* modal + toast */
+  .modal-layer{
+    position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    background:rgba(49,41,31,.42);backdrop-filter:blur(4px);padding:20px;
+    opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .modal-layer.is-open{opacity:1;pointer-events:auto}
+  .modal-card{
+    width:min(400px,100%);background:var(--paper);border:2.5px solid var(--line-strong);
+    border-radius:22px;padding:24px 24px 21px;box-shadow:8px 9px 0 rgba(64,53,42,.13),0 26px 70px rgba(0,0,0,.2);
+    position:relative;transform:translateY(12px) scale(.96);transition:transform .22s cubic-bezier(.2,.9,.3,1.1);
+  }
+  .modal-layer.is-open .modal-card{transform:none}
+  .modal-close{
+    position:absolute;right:12px;top:10px;appearance:none;border:0;background:transparent;
+    cursor:pointer;font-size:23px;line-height:1;color:#a08a6e;padding:6px;border-radius:8px;
+  }
+  .modal-close:hover{color:var(--coral-dark)}
+  .modal-card h2{margin:0 0 5px;font-size:21px;font-weight:850;letter-spacing:-.02em}
+  .modal-card > p{margin:0 0 16px;font-size:11px;line-height:1.6;color:#8b755c}
+  .modal-card .form{gap:11px}
+  .modal-actions{display:flex;gap:8px;margin-top:5px}
+  .modal-actions .ghost-btn{flex:1}
+  .modal-actions .primary-btn{flex:1.2;min-height:46px;border-radius:13px;font-size:12px;box-shadow:0 4px 0 #244232}
+  .ghost-btn{
+    appearance:none;cursor:pointer;border:2px solid #d7c2a2;background:#fffaf0;
+    border-radius:13px;padding:10px;font-size:11px;font-weight:750;color:#7b654b;
+  }
+  .ghost-btn:hover{border-color:#bca37f}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);z-index:80;
+    background:#2f5540;color:#fff8e9;border:2px solid #213d2d;border-radius:999px;
+    padding:10px 16px;font-size:11.5px;font-weight:750;letter-spacing:.02em;
+    box-shadow:0 12px 28px rgba(23,46,31,.28);opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .25s;max-width:calc(100vw - 30px);text-align:center;
+  }
+  .toast.is-show{opacity:1;transform:translate(-50%,0)}
+  .toast::before{content:"✦";margin-right:6px;color:#f2c86d}
+  .toast.is-error{background:#a94e3c;border-color:#863a2c}
+  .toast.is-error::before{content:"!";color:#ffd8c6}
+  .mobile-only{display:none}
+
+  @media (max-width:980px){
+    .app{padding:14px;align-items:flex-start}
+    .auth-shell{grid-template-columns:1fr;width:min(620px,100%);min-height:0;border-radius:27px;box-shadow:7px 9px 0 rgba(73,58,43,.13),0 22px 54px rgba(63,79,57,.18)}
+    body.logged-in .auth-shell,body.logged-in.admin-mode .auth-shell{grid-template-columns:1fr}
+    .story-panel{min-height:200px;max-height:235px;border-right:0;border-bottom:2.5px solid var(--line-strong);padding:20px 22px;display:block}
+    .story-brand{gap:11px}
+    .brand-logo{width:43px;height:43px;border-radius:15px}
+    .brand-logo svg{width:26px;height:26px}
+    .brand-title{font-size:20px}
+    .brand-sub{font-size:9px;margin-top:3px}
+    .story-art{position:absolute;right:-34px;bottom:-78px;width:300px;height:330px;min-height:0;margin:0;opacity:.96;pointer-events:none}
+    .story-art svg{max-height:none;height:100%;width:100%}
+    .story-foot{position:absolute;left:22px;bottom:18px;gap:7px;max-width:54%}
+    .story-quote{display:none}
+    .story-pill{font-size:9.5px;padding:5px 9px;background:rgba(255,251,240,.8)}
+    .panel{padding:22px 22px 28px}
+    .panel-top{margin-bottom:15px}
+    .mini-address{display:none}
+    .mode-tabs{margin-left:auto}
+    .mode-tab{font-size:11.5px;padding:8px 12px}
+    .mobile-only{display:none}
+    .dash-head h1{font-size:26px}
+  }
+  @media (max-width:600px){
+    .app{padding:8px}
+    .auth-shell{border-radius:22px;border-width:2px;box-shadow:4px 6px 0 rgba(73,58,43,.13),0 14px 36px rgba(63,79,57,.16)}
+    .story-panel{min-height:174px;max-height:190px;padding:16px 17px;border-bottom-width:2px}
+    .brand-logo{width:38px;height:38px;border-radius:13px}
+    .brand-logo svg{width:23px;height:23px}
+    .brand-title{font-size:18px}
+    .brand-sub{font-size:8.5px;letter-spacing:.1em}
+    .story-art{width:250px;height:270px;right:-48px;bottom:-92px;opacity:.9}
+    .story-foot{left:17px;bottom:13px;max-width:52%}
+    .story-pill{font-size:9px}
+    .panel{padding:18px 16px 22px}
+    .panel-top{gap:8px;margin-bottom:12px}
+    .mode-tabs{padding:3px}
+    .mode-tab{font-size:10.5px;padding:7px 10px}
+    .auth-head h1{font-size:26px;margin:7px 0 6px}
+    .auth-head p{font-size:11.5px}
+    .input-wrap{min-height:49px;border-radius:13px}
+    .input-wrap input{padding:12px 0;font-size:16px}
+    .primary-btn{min-height:50px;font-size:13px;border-radius:14px}
+    .pass-grid{grid-template-columns:1fr;gap:11px}
+    .id-badge,.room-card{min-height:0;padding:14px}
+    .room-number{font-size:50px}
+    .info-grid{grid-template-columns:1fr 1fr;gap:8px 12px}
+    .role-grid{grid-template-columns:1fr 1fr;max-height:250px}    .role-intro h3{font-size:13px}
+    .role-actions{flex-direction:column;align-items:stretch}
+    .role-actions .role-msg{order:2;text-align:center}
+    .stats-grid{grid-template-columns:1fr 1fr}
+    .admin-account{flex-direction:column;align-items:flex-start}
+    .admin-account .small-btn{width:100%}
+    .occupant-row{gap:7px}
+    .occupant-role{display:none}
+    .occupant-main span{font-size:8px}
+    .room-section{padding:11px 11px}
+    .dash-head h1{font-size:23px}
+    .logout-btn{padding:8px 9px;font-size:10px}
+    .modal-card{padding:21px 19px 18px;border-radius:19px}
+    .toast{bottom:16px}
+  }
+  @media (max-width:380px){
+    .brand-title{font-size:16px}
+    .mode-tab{font-size:9.5px;padding:7px 8px}
+    .pass-grid{gap:9px}
+    .role-grid{grid-template-columns:1fr}
+    .role-emoji{width:30px;height:30px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  }
+
+  .panel-meta{display:flex;align-items:center;gap:8px;min-width:0;flex:none}
+  .sync-badge{
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;
+    font-size:8px;font-weight:800;letter-spacing:.04em;
+    border-radius:999px;padding:4px 7px;border:1.5px solid transparent;
+    transition:background .2s,color .2s,border-color .2s;
+  }
+  .sync-badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.8}
+  .sync-badge.is-checking{background:#f3e7d3;color:#8b755c;border-color:#e0ccb0}
+  .sync-badge.is-remote{background:#e8f3e5;color:#4f7049;border-color:#cfdfc6}
+  .sync-badge.is-local{background:#fdf1d8;color:#a3762c;border-color:#ecd59f}
+
+</style>
+</head>
+<body>
+<div class="page-bg" aria-hidden="true">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="leaf-float l1"></div>
+  <div class="leaf-float l2"></div>
+  <div class="leaf-float l3"></div>
+  <div class="leaf-float l4"></div>
+</div>
+
+<div class="app">
+  <main class="auth-shell" id="shell">
+    <section class="story-panel" aria-label="树洞旅馆插画">
+      <div class="story-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 4c-5 0-9 3.6-9 8.2 0 2.1 1 3.8 2.6 5.1V27h12.8v-9.7c1.6-1.3 2.6-3 2.6-5.1C25 7.6 21 4 16 4Z" fill="#dcebd7" stroke="#2f5540" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M12.2 27v-5.2c0-1.4 1.1-2.5 2.5-2.5h2.6c1.4 0 2.5 1.1 2.5 2.5V27M16 9v5M13.2 11.5h5.6" stroke="#2f5540" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">树洞旅馆</div>
+          <div class="brand-sub">TREE HOLLOW INN · 世界树1号</div>
+        </div>
+      </div>
+
+      <div class="story-art">
+        <svg viewBox="0 0 600 700" role="img" aria-label="一棵长着三层树屋的卡通大树">
+          <defs>
+            <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#a8754a"/>
+              <stop offset=".48" stop-color="#8a5b38"/>
+              <stop offset="1" stop-color="#6e4628"/>
+            </linearGradient>
+            <linearGradient id="windowWarm" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffe6a8"/>
+              <stop offset="1" stop-color="#efb95f"/>
+            </linearGradient>
+            <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a6c792"/>
+              <stop offset="1" stop-color="#7ca575"/>
+            </linearGradient>
+          </defs>
+
+          <circle cx="492" cy="103" r="43" fill="#f8d685" opacity=".75"/>
+          <circle cx="492" cy="103" r="56" fill="none" stroke="#f7e1a9" stroke-width="2" opacity=".55"/>
+          <g fill="#fffdf4" opacity=".7">
+            <ellipse cx="132" cy="112" rx="54" ry="19"/>
+            <ellipse cx="103" cy="102" rx="32" ry="21"/>
+            <ellipse cx="468" cy="205" rx="44" ry="15"/>
+            <ellipse cx="446" cy="197" rx="25" ry="17"/>
+          </g>
+
+          <g stroke="#3f5a43" stroke-width="5" stroke-linejoin="round">
+            <path d="M245 660c-13-58-19-105-14-151 5-53-1-92 10-122 10-27 25-42 59-52 34 10 49 25 59 52 11 30 5 69 10 122 5 46-1 93-14 151Z" fill="url(#trunk)"/>
+            <path d="M211 358c-43-21-72-14-101 15" fill="none" stroke-linecap="round"/>
+            <path d="M389 340c41-22 69-16 97 11" fill="none" stroke-linecap="round"/>
+            <path d="M221 441c-33-9-56-2-73 18" fill="none" stroke-linecap="round"/>
+            <path d="M379 510c37-12 62-6 86 15" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <g stroke="#3f5a43" stroke-width="5" stroke-linejoin="round">
+            <circle cx="303" cy="123" r="86" fill="#a9cf9f"/>
+            <circle cx="210" cy="159" r="62" fill="#91bd8b"/>
+            <circle cx="394" cy="154" r="65" fill="#b7d7a9"/>
+            <circle cx="281" cy="198" r="72" fill="#83b381"/>
+            <circle cx="372" cy="220" r="54" fill="#95c18d"/>
+            <circle cx="155" cy="214" r="45" fill="#a8ce9e"/>
+            <circle cx="447" cy="218" r="43" fill="#a2c998"/>
+          </g>
+          <g fill="#c9e4b7" opacity=".8">
+            <circle cx="263" cy="94" r="17"/>
+            <circle cx="339" cy="112" r="13"/>
+            <circle cx="191" cy="148" r="12"/>
+            <circle cx="403" cy="139" r="10"/>
+            <circle cx="232" cy="212" r="9"/>
+            <circle cx="413" cy="230" r="8"/>
+          </g>
+
+          <g transform="translate(348 300) rotate(8)">
+            <path d="M0 0h110l-8 39H8Z" fill="#efd09b" stroke="#493a2b" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M10 6h90M10 14h78" stroke="#b38a5b" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+            <text x="55" y="27" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="800" fill="#59412b">树洞旅馆</text>
+          </g>
+
+          <g stroke="#493a2b" stroke-width="4" stroke-linejoin="round">
+            <g transform="translate(300 350)">
+              <path d="M-38 44V8c0-25 17-42 38-42s38 17 38 42v36Z" fill="url(#windowWarm)"/>
+              <path d="M-38 44h76M-10 44V16c0-9 4-15 10-15s10 6 10 15v28" fill="none" stroke-width="3.2"/>
+              <path d="M-42 44h84" stroke="#6e4628" stroke-width="6" stroke-linecap="round"/>
+              <path d="M-49 54h98" stroke="#493a2b" stroke-width="3" stroke-linecap="round"/>
+              <path d="M-44 56v9M44 56v9" stroke="#493a2b" stroke-width="4"/>
+            </g>
+            <g transform="translate(300 466)">
+              <path d="M-35 38V6c0-22 15-38 35-38s35 16 35 38v32Z" fill="url(#windowWarm)"/>
+              <path d="M-35 38h70M-9 38V11c0-8 4-13 9-13s9 5 9 13v27" fill="none" stroke-width="3"/>
+              <path d="M-39 38h78" stroke="#6e4628" stroke-width="5" stroke-linecap="round"/>
+              <path d="M-45 47h90" stroke="#493a2b" stroke-width="3" stroke-linecap="round"/>
+              <path d="M-40 49v8M40 49v8" stroke="#493a2b" stroke-width="4"/>
+            </g>
+            <g transform="translate(300 578)">
+              <path d="M-37 44V10c0-26 16-44 37-44s37 18 37 44v34Z" fill="#7d512e"/>
+              <path d="M-37 44h74M-10 44V20c0-9 4-14 10-14s10 5 10 14v24" fill="none" stroke="#d2a66e" stroke-width="3"/>
+              <path d="M-44 44h88" stroke="#493a2b" stroke-width="6" stroke-linecap="round"/>
+              <path d="M-52 54h104" stroke="#493a2b" stroke-width="3" stroke-linecap="round"/>
+              <path d="M-47 57v10M47 57v10" stroke="#493a2b" stroke-width="4"/>
+              <circle cx="18" cy="28" r="3" fill="#f4d28d"/>
+            </g>
+          </g>
+
+          <g stroke="#493a2b" stroke-width="3.5" stroke-linecap="round">
+            <path d="M-3 0v54M45 0v54" transform="translate(278 330)" stroke="#6e4628"/>
+            <path d="M285 384h31M285 390h31" stroke="#6e4628"/>
+            <path d="M275 442h52" stroke="#6e4628"/>
+            <path d="M282 558h38" stroke="#6e4628"/>
+          </g>
+
+          <g stroke="#493a2b" stroke-width="4" stroke-linejoin="round">
+            <path d="M70 646c-15-32 10-61 45-57 19 2 32 17 33 35 1 16-9 28-24 33-18 6-43 4-54-11Z" fill="url(#hill)"/>
+            <path d="M463 651c8-30 38-44 66-33 18 7 26 25 21 42-4 15-18 25-35 26-23 2-47-12-52-35Z" fill="url(#hill)"/>
+            <path d="M0 680c105-37 201-40 300-14 102-27 198-23 300 14v20H0Z" fill="#89ae7f"/>
+          </g>
+          <g fill="none" stroke="#496345" stroke-width="3" stroke-linecap="round">
+            <path d="M39 673c2-18-6-31-18-39M46 671c6-17 17-25 31-28M548 674c-2-19 8-32 21-39M541 673c-5-14-14-22-25-26"/>
+          </g>
+
+          <g>
+            <g transform="translate(92 622)">
+              <path d="M0 26c0-14 9-23 20-23s20 9 20 23Z" fill="#e9876f" stroke="#493a2b" stroke-width="3.5"/>
+              <path d="M20 3v-9" stroke="#493a2b" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="20" cy="14" r="3" fill="#fff0d2"/>
+              <path d="M-3 27h46" stroke="#493a2b" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(487 650) scale(.8)">
+              <path d="M0 26c0-14 9-23 20-23s20 9 20 23Z" fill="#f0b45c" stroke="#493a2b" stroke-width="3.5"/>
+              <path d="M20 3v-9" stroke="#493a2b" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="20" cy="14" r="3" fill="#fff0d2"/>
+              <path d="M-3 27h46" stroke="#493a2b" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <g fill="#f9df88">
+            <circle cx="168" cy="303" r="4"><animate attributeName="opacity" values=".3;1;.3" dur="3.4s" repeatCount="indefinite"/></circle>
+            <circle cx="468" cy="355" r="3"><animate attributeName="opacity" values=".7;.2;.7" dur="2.8s" repeatCount="indefinite"/></circle>
+            <circle cx="128" cy="475" r="3.5"><animate attributeName="opacity" values=".4;1;.4" dur="4.1s" repeatCount="indefinite"/></circle>
+            <circle cx="518" cy="518" r="3"><animate attributeName="opacity" values=".8;.3;.8" dur="3.1s" repeatCount="indefinite"/></circle>
+          </g>
+          <g fill="#fff8dc" opacity=".8">
+            <path d="m193 246 2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4Z"/>
+            <path d="m434 422 1.8 4.5 4.5 1.8-4.5 1.8-1.8 4.5-1.8-4.5-4.5-1.8 4.5-1.8Z"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="story-foot">
+        <div class="story-pills">
+          <span class="story-pill"><i></i>3 层树屋</span>
+          <span class="story-pill"><i></i>每层 99 间</span>
+          <span class="story-pill"><i></i>单人单间</span>
+        </div>
+        <p class="story-quote">“把今天的疲惫寄存在树根，<b>住进世界树的年轮里。</b>”</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="旅馆服务面板">
+      <div class="panel-top">
+        <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="登录身份">
+          <button class="mode-tab is-active" type="button" data-mode="traveler" role="tab" aria-selected="true">旅客登录</button>
+          <button class="mode-tab" type="button" data-mode="admin" role="tab" aria-selected="false">管理员登录</button>
+        </div>
+        <div class="panel-meta"><span class="mini-address">TREE HOLLOW INN · 世界树1号</span><span class="sync-badge is-checking" id="syncBadge" title="正在检测数据来源">检测中…</span></div>
+      </div>
+      <div class="view-root" id="viewRoot"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-layer" id="modalRoot" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API_BASE = '/api';
+  var TOKEN_KEY = 'treehole-hotel-token-v1';
+  var HOTEL = { name: '树洞旅馆', address: '世界树1号', floors: 3, roomsPerFloor: 99, totalRooms: 297 };
+
+  var ROLE_DEFS = [
+    { key: 'guest', label: '旅客', emoji: '🧳', desc: '来树洞住一晚的旅人', tone: 'coral' },
+    { key: 'frontdesk', label: '前台', emoji: '🛎️', desc: '在大堂迎接每一位住客', tone: 'amber' },
+    { key: 'housekeeping', label: '保洁', emoji: '🧹', desc: '让每一间房干净松软', tone: 'moss' },
+    { key: 'waiter', label: '服务员', emoji: '🍽️', desc: '把热茶与晚安送到房间', tone: 'rose' },
+    { key: 'maintenance', label: '维修', emoji: '🔧', desc: '修好树屋的每根枝桠', tone: 'blue' },
+    { key: 'administration', label: '行政', emoji: '📋', desc: '让旅馆日常井井有条', tone: 'slate' },
+    { key: 'finance', label: '财务', emoji: '💰', desc: '照看树洞的小金库', tone: 'amber' },
+    { key: 'security', label: '安保', emoji: '🛡️', desc: '守夜人与树屋的门', tone: 'slate' },
+    { key: 'food', label: '餐饮', emoji: '🍲', desc: '厨房里飘出的热汤香', tone: 'coral' },
+    { key: 'butler', label: '管家', emoji: '🎩', desc: '照顾住客的细碎愿望', tone: 'rose' },
+    { key: 'gardener', label: '园丁', emoji: '🌿', desc: '照料世界树与花园', tone: 'teal' },
+    { key: 'events', label: '活动策划', emoji: '🎪', desc: '把每个夜晚变成节日', tone: 'lav' },
+    { key: 'deputy', label: '副店长', emoji: '🗝️', desc: '除店长外的值班负责人', tone: 'lav' }
+  ];
+  var ROLE_MAP = {};
+  ROLE_DEFS.forEach(function (role) { ROLE_MAP[role.key] = role; });
+
+  var token = readToken();
+  var remoteMode = false;
+  var modeReady = false;
+  var currentUser = null;
+  var currentAdmin = false;
+  var adminUsers = [];
+  var adminCheckouts = [];
+  var adminPasswordIsDefault = false;
+  var authMode = 'traveler';
+  var travelerMode = 'login';
+  var adminTab = 'overview';
+  var pendingPasswordTarget = null;
+  var pendingCheckoutTarget = null;
+  var toastTimer = null;
+  var roomCheckTimer = null;
+  var roomCheckSeq = 0;
+  var selectedRole = null;
+
+  var LOCAL_DB_KEY = 'treehole-hotel-v1';
+  var LOCAL_SESSION_KEY = 'treehole-hotel-session-v1';
+  var DEFAULT_ADMIN_PASSWORD = 'admin123456';
+  var localDB = null;
+
+  var viewRoot = document.getElementById('viewRoot');
+  var modeTabs = document.getElementById('modeTabs');
+  var modalRoot = document.getElementById('modalRoot');
+  var toastEl = document.getElementById('toast');
+
+  // ---------------------------------------------------------------- storage + api
+  function readToken() {
+    try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (error) { return ''; }
+  }
+  function setToken(value) {
+    token = value || '';
+    try {
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch (error) { /* localStorage may be unavailable */ }
+  }
+  function clearToken() { setToken(''); }
+
+  // ---------------------------------------------------------------- local mode data
+  function createLocalId() {
+    return 'local-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function defaultLocalDB() {
+    return { adminPassword: DEFAULT_ADMIN_PASSWORD, users: [], history: [] };
+  }
+
+  function saveLocalDB() {
+    try {
+      localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(localDB));
+    } catch (error) {
+      toast('本机存储不可用，修改可能无法保留。', 'error');
+    }
+  }
+
+  function readLocalDB() {
+    if (localDB) return localDB;
+    var parsed = null;
+    try {
+      var raw = localStorage.getItem(LOCAL_DB_KEY);
+      if (raw) parsed = JSON.parse(raw);
+    } catch (error) { parsed = null; }
+    if (!parsed || !Array.isArray(parsed.users)) parsed = defaultLocalDB();
+    if (!parsed.adminPassword) parsed.adminPassword = DEFAULT_ADMIN_PASSWORD;
+    var changed = false;
+    if (!Array.isArray(parsed.history)) { parsed.history = []; changed = true; }
+    parsed.users.forEach(function (user) {
+      if (!user.id) { user.id = createLocalId(); changed = true; }
+      if (!user.nameKey) { user.nameKey = normName(user.name); changed = true; }
+      if (typeof user.floor !== 'number') { user.floor = roomFloor(user.room); changed = true; }
+      if (!user.createdAt) { user.createdAt = new Date().toISOString(); changed = true; }
+    });
+    localDB = parsed;
+    if (changed) saveLocalDB();
+    return localDB;
+  }
+
+  function localPublicUser(user) {
+    if (!user) return null;
+    return {
+      id: user.id,
+      name: user.name,
+      nameKey: user.nameKey,
+      room: String(user.room),
+      floor: user.floor,
+      role: user.role || null,
+      createdAt: user.createdAt
+    };
+  }
+
+  function localFindByNameKey(nameKey) {
+    return readLocalDB().users.find(function (user) { return user.nameKey === nameKey; }) || null;
+  }
+
+  function localFindById(id) {
+    return readLocalDB().users.find(function (user) { return user.id === id; }) || null;
+  }
+
+  function localOverview() {
+    var db = readLocalDB();
+    var users = db.users.slice().sort(function (a, b) { return parseInt(a.room, 10) - parseInt(b.room, 10); }).map(localPublicUser);
+    var checkouts = (db.history || []).slice().sort(function (a, b) {
+      return String(b.checkedOutAt).localeCompare(String(a.checkedOutAt));
+    });
+    return {
+      users: users,
+      checkouts: checkouts,
+      adminPasswordIsDefault: db.adminPassword === DEFAULT_ADMIN_PASSWORD
+    };
+  }
+
+  function localCheckoutUser(id) {
+    var db = readLocalDB();
+    var index = db.users.findIndex(function (user) { return user.id === id; });
+    if (index < 0) throw new Error('住客不存在或已经退房。');
+    var user = db.users[index];
+    var record = {
+      id: 'checkout-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      userId: user.id,
+      name: user.name,
+      nameKey: user.nameKey,
+      room: String(user.room),
+      floor: user.floor,
+      role: user.role,
+      checkInAt: user.createdAt,
+      checkedOutAt: new Date().toISOString()
+    };
+    db.history.unshift(record);
+    db.users.splice(index, 1);
+    saveLocalDB();
+    return record;
+  }
+
+  function localRoom(room) {
+    var number = String(room);
+    var occupant = readLocalDB().users.find(function (user) { return String(user.room) === number; });
+    return {
+      room: number,
+      floor: roomFloor(number),
+      occupied: Boolean(occupant),
+      available: !occupant
+    };
+  }
+
+  function localLogin(mode, name, password) {
+    var db = readLocalDB();
+    if (mode === 'admin') {
+      if (normName(name) !== 'admin' || password !== db.adminPassword) {
+        throw new Error('管理员账号或密码不正确。');
+      }
+      return { type: 'admin', admin: { name: 'admin' } };
+    }
+    var user = localFindByNameKey(normName(name));
+    if (!user || user.password !== password) throw new Error('名称或密码不正确，再试一次吧。');
+    return { type: 'traveler', user: localPublicUser(user) };
+  }
+
+  function localRegister(payload) {
+    var db = readLocalDB();
+    if (localFindByNameKey(normName(payload.name))) throw new Error('这个名称已经被登记过了，换一个吧。');
+    if (db.users.some(function (user) { return String(user.room) === String(payload.room); })) {
+      throw new Error('这间房已经住进了一位住客，请换一间。');
+    }
+    var user = {
+      id: createLocalId(),
+      name: payload.name,
+      nameKey: normName(payload.name),
+      password: payload.password,
+      room: String(payload.room),
+      floor: roomFloor(payload.room),
+      role: payload.role,
+      createdAt: new Date().toISOString()
+    };
+    db.users.push(user);
+    saveLocalDB();
+    return localPublicUser(user);
+  }
+
+  function localUpdateUserPassword(id, password) {
+    var user = localFindById(id);
+    if (!user) throw new Error('账户不存在。');
+    user.password = password;
+    saveLocalDB();
+  }
+
+  function localUpdateAdminPassword(password) {
+    readLocalDB().adminPassword = password;
+    saveLocalDB();
+  }
+
+  function readLocalSession() {
+    try {
+      var raw = sessionStorage.getItem(LOCAL_SESSION_KEY);
+      if (!raw) return null;
+      var session = JSON.parse(raw);
+      if (!session || (session.type !== 'admin' && session.type !== 'traveler')) return null;
+      return session;
+    } catch (error) { return null; }
+  }
+
+  function writeLocalSession(session) {
+    try {
+      if (session) sessionStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(session));
+      else sessionStorage.removeItem(LOCAL_SESSION_KEY);
+    } catch (error) { /* ignore */ }
+  }
+
+  async function detectRemoteMode() {
+    remoteMode = false;
+    if (location.protocol === 'file:') return;
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 1200);
+    try {
+      var response = await fetch(API_BASE + '/health', { signal: controller.signal, cache: 'no-store' });
+      if (response.ok) {
+        var data = await response.json();
+        remoteMode = Boolean(data && data.ok === true);
+      }
+    } catch (error) {
+      remoteMode = false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function updateModeBadge() {
+    var badge = document.getElementById('syncBadge');
+    if (!badge) return;
+    if (!modeReady) {
+      badge.className = 'sync-badge is-checking';
+      badge.textContent = '检测中…';
+      badge.title = '正在检测数据来源';
+      return;
+    }
+    if (remoteMode) {
+      badge.className = 'sync-badge is-remote';
+      badge.textContent = '服务器同步';
+      badge.title = '数据保存在后端 SQLite，支持多设备共享';
+    } else {
+      badge.className = 'sync-badge is-local';
+      badge.textContent = '本机模式';
+      badge.title = '数据保存在当前浏览器 localStorage';
+    }
+  }
+
+  async function checkRoom(room) {
+    if (remoteMode) return api('/rooms/' + encodeURIComponent(room));
+    return localRoom(room);
+  }
+
+  async function api(path, options) {
+    var opts = options || {};
+    var headers = {};
+    if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = 'Bearer ' + token;
+    var response;
+    try {
+      response = await fetch(API_BASE + path, {
+        method: opts.method || 'GET',
+        headers: headers,
+        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+        credentials: 'same-origin'
+      });
+    } catch (error) {
+      var networkError = new Error('无法连接后端服务，请确认 server.js 已启动。');
+      networkError.status = 0;
+      throw networkError;
+    }
+    var data = {};
+    try { data = await response.json(); } catch (error) { data = {}; }
+    if (!response.ok) {
+      var apiError = new Error(data.error || '请求失败，请稍后再试。');
+      apiError.status = response.status;
+      throw apiError;
+    }
+    return data;
+  }
+
+  // ---------------------------------------------------------------- helpers
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function normName(value) { return String(value || '').trim().toLowerCase(); }
+  function trimName(value) { return String(value || '').trim(); }
+  function roomFloor(room) { return Math.floor(parseInt(room, 10) / 100) || 0; }
+  function validRoom(room) {
+    var text = String(room == null ? '' : room).trim();
+    if (!/^[1-3](0[1-9]|[1-9][0-9])$/.test(text)) return false;
+    var number = parseInt(text, 10);
+    return number >= 101 && number <= 399;
+  }
+  function roleOf(user) { return user && user.role ? ROLE_MAP[user.role] : null; }
+  function formatDate(iso) {
+    if (!iso) return '—';
+    try {
+      var date = new Date(iso);
+      if (isNaN(date.getTime())) return '—';
+      return date.getFullYear() + '年' + (date.getMonth() + 1) + '月' + date.getDate() + '日 ' +
+        String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+    } catch (error) { return '—'; }
+  }
+  function icon(name) {
+    var icons = {
+      user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.7-4 3.1-6 6.5-6s5.8 2 6.5 6"/></svg>',
+      lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v2"/></svg>',
+      room: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-5h6v5M8 10h.01M16 10h.01"/></svg>',
+      badge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6.2 17c.5-2 1.5-3 2.8-3s2.3 1 2.8 3M14 10h4M14 13h3"/></svg>',
+      eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>',
+      eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l18 18M10.6 6.2A10.7 10.7 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-3.1 3.9M6.2 7.6C3.9 9.3 2.5 12 2.5 12s3.5 6 9.5 6c1.1 0 2.1-.2 3.1-.5"/><path d="M9.9 10.2a2.7 2.7 0 0 0 3.9 3.8"/></svg>',
+      arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
+      logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H5v14h5M14 8l4 4-4 4M9 12h9"/></svg>',
+      tree: '<svg viewBox="0 0 32 32" fill="none"><path d="M16 4c-5 0-9 3.6-9 8.2 0 2.1 1 3.8 2.6 5.1V27h12.8v-9.7c1.6-1.3 2.6-3 2.6-5.1C25 7.6 21 4 16 4Z" fill="#dcebd7" stroke="#2f5540" stroke-width="1.7" stroke-linejoin="round"/><path d="M12.2 27v-5.2c0-1.4 1.1-2.5 2.5-2.5h2.6c1.4 0 2.5 1.1 2.5 2.5V27M16 9v5M13.2 11.5h5.6" stroke="#2f5540" stroke-width="1.5" stroke-linecap="round"/></svg>',
+      search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></svg>',
+      close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+    };
+    return icons[name] || '';
+  }
+  function toast(message, type) {
+    toastEl.textContent = message;
+    toastEl.className = 'toast is-show' + (type === 'error' ? ' is-error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.className = 'toast'; }, 2800);
+  }
+  function scrollTopSoon() {
+    setTimeout(function () {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      catch (error) { window.scrollTo(0, 0); }
+    }, 30);
+  }
+  function authError(message) {
+    var el = document.getElementById('authError');
+    if (el) el.textContent = message || '';
+  }
+  function setError(el, message) { if (el) el.textContent = message || ''; }
+  function setBusy(form, busy, label) {
+    if (!form) return;
+    var button = form.querySelector('button[type="submit"]');
+    if (!button) return;
+    if (busy) {
+      if (!button.dataset.original) button.dataset.original = button.innerHTML;
+      button.disabled = true;
+      button.textContent = label || '请稍候…';
+    } else {
+      button.disabled = false;
+      if (button.dataset.original) {
+        button.innerHTML = button.dataset.original;
+        delete button.dataset.original;
+      }
+    }
+  }
+  function updateModeTabs() {
+    var loggedIn = !!currentUser || currentAdmin;
+    modeTabs.style.display = loggedIn ? 'none' : '';
+    modeTabs.querySelectorAll('[data-mode]').forEach(function (tab) {
+      var active = tab.getAttribute('data-mode') === authMode;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    document.body.classList.toggle('logged-in', loggedIn);
+    document.body.classList.toggle('admin-mode', currentAdmin);
+  }
+
+  // ---------------------------------------------------------------- auth screens
+  function renderAuth() {
+    var html = authMode === 'admin' ? adminAuthHTML() : travelerAuthHTML();
+    viewRoot.innerHTML = html;
+    updateModeTabs();
+    updateModeBadge();
+    var roomInput = document.getElementById('regRoom');
+    if (roomInput) updateRoomStatus(roomInput.value);
+    if (document.getElementById('regRole')) updateRoleHint();
+  }
+
+  function travelerAuthHTML() {
+    var isLogin = travelerMode === 'login';
+    return '<div class="auth-view">' +
+      '<div class="auth-head">' +
+        '<span class="eyebrow">TRAVELER CHECK-IN</span>' +
+        '<h1>' + (isLogin ? '欢迎回到树洞' : '给自己一间树屋') + '</h1>' +
+        '<p>' + (isLogin ? '刷一下房卡，回到你在世界树上的小房间。' : '留下名字、房号、职位和密码，就能领取一张树洞房卡。') + '</p>' +
+      '</div>' +
+      '<div class="segmented" role="tablist" aria-label="旅客登录或注册">' +
+        '<button type="button" class="segment-btn ' + (isLogin ? 'is-active' : '') + '" data-traveler-mode="login" role="tab" aria-selected="' + isLogin + '">登 录</button>' +
+        '<button type="button" class="segment-btn ' + (!isLogin ? 'is-active' : '') + '" data-traveler-mode="register" role="tab" aria-selected="' + !isLogin + '">注册入住</button>' +
+      '</div>' +
+      (isLogin ? loginFormHTML() : registerFormHTML()) +
+      '<div class="auth-bottom-note">树洞旅馆 · 世界树1号 · 单人单间</div>' +
+      '</div>';
+  }
+
+  function loginFormHTML() {
+    return '<form class="form" id="loginForm" novalidate>' +
+      '<div class="field"><label for="loginName">旅客名称</label><div class="input-wrap"><span class="field-icon">' + icon('user') + '</span><input id="loginName" name="name" autocomplete="username" placeholder="请输入注册时的名称" maxlength="20"></div></div>' +
+      '<div class="field"><label for="loginPassword">密码</label><div class="input-wrap"><span class="field-icon">' + icon('lock') + '</span><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="至少六位" maxlength="64"><button type="button" class="pwd-toggle" data-toggle-password="loginPassword" aria-label="显示密码">' + icon('eye') + '</button></div></div>' +
+      '<div class="form-error" id="authError" role="alert"></div>' +
+      '<button type="submit" class="primary-btn">刷房卡 · 登录 ' + icon('arrow') + '</button>' +
+      '<p class="auth-foot">还没有房间？<button type="button" data-traveler-mode="register">办理入住</button></p>' +
+      '</form>';
+  }
+
+  function roleOptionsHTML() {
+    var guest = ROLE_DEFS.filter(function (role) { return role.key === 'guest'; });
+    var staff = ROLE_DEFS.filter(function (role) { return role.key !== 'guest'; });
+    function opts(list) {
+      return list.map(function (role) {
+        return '<option value="' + role.key + '">' + role.emoji + ' ' + role.label + '</option>';
+      }).join('');
+    }
+    return '<option value="">请选择职位身份</option>' +
+      '<optgroup label="旅客">' + opts(guest) + '</optgroup>' +
+      '<optgroup label="旅馆员工">' + opts(staff) + '</optgroup>';
+  }
+
+  function registerFormHTML() {
+    return '<form class="form" id="registerForm" novalidate>' +
+      '<div class="quick-hints"><span>名称唯一</span><span>密码 ≥ 6 位</span><span>房号 101–399</span><span>单人单间</span><span>职位固定</span></div>' +
+      '<div class="field"><label for="regName">名称 <span>登录时使用</span></label><div class="input-wrap"><span class="field-icon">' + icon('user') + '</span><input id="regName" name="name" autocomplete="username" placeholder="给自己取个名字" maxlength="20"></div></div>' +
+      '<div class="field"><label for="regRoom">房间号 <span>自选一间空房</span></label><div class="input-wrap"><span class="field-icon">' + icon('room') + '</span><input id="regRoom" name="room" inputmode="numeric" autocomplete="off" placeholder="例如 103" maxlength="3"></div><div class="room-status" id="roomStatus">楼层为第一位：1–3 层，101–399</div></div>' +
+      '<div class="field"><label for="regRole">职位身份 <span>注册后不可更改</span></label><div class="select-wrap"><span class="field-icon">' + icon('badge') + '</span><select id="regRole" name="role" aria-describedby="regRoleHint">' + roleOptionsHTML() + '</select><span class="select-arrow">▾</span></div><div class="role-select-hint" id="regRoleHint">选择后，工牌上会显示你的职位</div></div>' +
+      '<div class="field"><label for="regPassword">密码 <span>至少六位</span></label><div class="input-wrap"><span class="field-icon">' + icon('lock') + '</span><input id="regPassword" name="password" type="password" autocomplete="new-password" placeholder="至少六位，不设其他要求" maxlength="64"><button type="button" class="pwd-toggle" data-toggle-password="regPassword" aria-label="显示密码">' + icon('eye') + '</button></div></div>' +
+      '<div class="form-error" id="authError" role="alert"></div>' +
+      '<button type="submit" class="primary-btn">办理入住 · 领取房卡 ' + icon('arrow') + '</button>' +
+      '<p class="auth-foot">已经有房卡？<button type="button" data-traveler-mode="login">去登录</button></p>' +
+      '<div class="hint-card"><h4>入住小提示</h4><ul class="hint-list">' +
+        '<li>名称 1–20 个字符，作为登录账号不能重复；注册后不可改名。</li>' +
+        '<li>密码至少 6 位，不要求大小写、数字或符号。</li>' +
+        '<li>房号第一位是楼层，仅有 1–3 层：101–199 / 201–299 / 301–399。</li>' +
+        '<li>每层 99 间，单人单间；一间房只能登记一位住客。</li>' +
+        '<li>注册时选择一个职位，工牌会显示该职位；一位住客只能有一个职位，注册后不可更改。</li>' +
+        '<li>可选职位：旅客、保洁、服务员、前台、维修、行政、财务、安保、餐饮、管家、园丁、活动策划、副店长；店长不在自助登记范围内。</li>' +
+      '</ul></div>' +
+      '</form>';
+  }
+
+  function adminAuthHTML() {
+    return '<div class="auth-view">' +
+      '<div class="auth-head">' +
+        '<span class="eyebrow">ADMIN DESK</span>' +
+        '<h1>管理员通道</h1>' +
+        '<p>查看树洞旅馆的入住情况，管理所有账户的密码。</p>' +
+      '</div>' +
+      '<form class="form" id="adminForm" novalidate>' +
+        '<div class="field"><label for="adminAccount">管理员账号</label><div class="input-wrap"><span class="field-icon">' + icon('tree') + '</span><input id="adminAccount" name="account" value="admin" readonly autocomplete="username"></div></div>' +
+        '<div class="field"><label for="adminPassword">密码</label><div class="input-wrap"><span class="field-icon">' + icon('lock') + '</span><input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="请输入管理员密码" maxlength="64"><button type="button" class="pwd-toggle" data-toggle-password="adminPassword" aria-label="显示密码">' + icon('eye') + '</button></div></div>' +
+        '<div class="form-error" id="authError" role="alert"></div>' +
+        '<button type="submit" class="primary-btn">进入管理员后台 ' + icon('arrow') + '</button>' +
+      '</form>' +
+      '<div class="auth-bottom-note">树洞旅馆 · 世界树1号 · 管理员通道</div>' +
+      '</div>';
+  }
+
+  // ---------------------------------------------------------------- registration helpers
+  function updateRoomStatus(value) {
+    var el = document.getElementById('roomStatus');
+    if (!el) return;
+    var room = String(value == null ? '' : value).trim();
+    if (!room) {
+      el.textContent = '楼层为第一位：1–3 层，101–399';
+      el.className = 'room-status';
+      return;
+    }
+    if (!validRoom(room)) {
+      el.textContent = '房号应为 101–399，且后两位为 01–99';
+      el.className = 'room-status is-bad';
+      return;
+    }
+    var floor = roomFloor(room);
+    el.textContent = room + ' · ' + floor + ' 层 · 检查空房…';
+    el.className = 'room-status';
+    clearTimeout(roomCheckTimer);
+    var seq = ++roomCheckSeq;
+    roomCheckTimer = setTimeout(function () {
+      checkRoom(room).then(function (data) {
+        if (seq !== roomCheckSeq) return;
+        if (data.occupied) {
+          el.textContent = room + ' 已有住客，请换一间空房';
+          el.className = 'room-status is-bad';
+        } else {
+          el.textContent = room + ' · ' + data.floor + ' 层 · 空房可登记';
+          el.className = 'room-status is-ok';
+        }
+      }).catch(function (error) {
+        if (seq !== roomCheckSeq) return;
+        if (error.status === 400) {
+          el.textContent = error.message;
+          el.className = 'room-status is-bad';
+        } else {
+          el.textContent = room + ' · ' + floor + ' 层 · 提交时确认空房';
+          el.className = 'room-status';
+        }
+      });
+    }, 260);
+  }
+
+  function updateRoleHint() {
+    var select = document.getElementById('regRole');
+    var hint = document.getElementById('regRoleHint');
+    if (!select || !hint) return;
+    var role = ROLE_MAP[select.value];
+    if (role) {
+      hint.textContent = role.emoji + ' ' + role.label + ' · ' + role.desc + ' · 注册后不可更改';
+      hint.className = 'role-select-hint is-set';
+    } else {
+      hint.textContent = '选择后，工牌上会显示你的职位';
+      hint.className = 'role-select-hint';
+    }
+  }
+
+  // ---------------------------------------------------------------- traveler flow
+  async function handleLogin(form) {
+    var name = trimName(form.querySelector('#loginName').value);
+    var password = form.querySelector('#loginPassword').value;
+    if (!name || !password) return authError('请填写名称和密码。');
+    authError('');
+    setBusy(form, true, '登录中…');
+    try {
+      if (remoteMode) {
+        var data = await api('/auth/login', { method: 'POST', body: { mode: 'traveler', name: name, password: password } });
+        setToken(data.token);
+        currentUser = data.user;
+      } else {
+        var localUser = localLogin('traveler', name, password).user;
+        writeLocalSession({ type: 'traveler', nameKey: localUser.nameKey });
+        currentUser = localUser;
+      }
+      currentAdmin = false;
+      authMode = 'traveler';
+      renderTraveler(currentUser);
+      scrollTopSoon();
+      toast('欢迎回到树洞，' + currentUser.name + '。');
+    } catch (error) {
+      authError(error.message);
+    } finally {
+      if (form.isConnected) setBusy(form, false);
+    }
+  }
+
+  async function handleRegister(form) {
+    var name = trimName(form.querySelector('#regName').value);
+    var room = String(form.querySelector('#regRoom').value || '').trim();
+    var roleKey = form.querySelector('#regRole').value;
+    var password = form.querySelector('#regPassword').value;
+    if (!name) return authError('请先留下你的名称。');
+    if (name.length > 20) return authError('名称请控制在 20 个字符以内。');
+    if (normName(name) === 'admin') return authError('「admin」是管理员保留名，请换一个名称。');
+    if (!validRoom(room)) return authError('房号不正确：只有 1–3 层，格式为 101–399。');
+    if (!ROLE_MAP[roleKey]) return authError('请选择一个职位身份，工牌上会显示它。');
+    if (!password || password.length < 6) return authError('密码至少需要 6 位。');
+    authError('');
+    setBusy(form, true, '办理入住中…');
+    try {
+      var data;
+      if (remoteMode) {
+        data = await api('/auth/register', {
+          method: 'POST',
+          body: { name: name, room: room, role: roleKey, password: password }
+        });
+        setToken(data.token);
+        currentUser = data.user;
+      } else {
+        currentUser = localRegister({ name: name, room: room, role: roleKey, password: password });
+        writeLocalSession({ type: 'traveler', nameKey: currentUser.nameKey });
+      }
+      currentAdmin = false;
+      authMode = 'traveler';
+      renderTraveler(currentUser);
+      scrollTopSoon();
+      toast('入住成功，工牌已生成。');
+    } catch (error) {
+      authError(error.message);
+      if (error.status === 409 && /房/.test(error.message)) updateRoomStatus(room);
+    } finally {
+      if (form.isConnected) setBusy(form, false);
+    }
+  }
+
+  async function handleAdminLogin(form) {
+    var password = form.querySelector('#adminPassword').value;
+    if (!password) return authError('请输入管理员密码。');
+    authError('');
+    setBusy(form, true, '验证中…');
+    try {
+      if (remoteMode) {
+        var data = await api('/auth/login', { method: 'POST', body: { mode: 'admin', name: 'admin', password: password } });
+        setToken(data.token);
+      } else {
+        localLogin('admin', 'admin', password);
+        writeLocalSession({ type: 'admin' });
+      }
+      currentAdmin = true;
+      currentUser = null;
+      authMode = 'admin';
+      var loaded = await loadAdmin();
+      if (loaded) {
+        scrollTopSoon();
+        toast('管理员已进入后台。');
+      }
+    } catch (error) {
+      authError(error.message);
+    } finally {
+      if (form.isConnected) setBusy(form, false);
+    }
+  }
+
+  function logout() {
+    clearToken();
+    writeLocalSession(null);
+    currentUser = null;
+    currentAdmin = false;
+    adminUsers = [];
+    adminCheckouts = [];
+    adminPasswordIsDefault = false;
+    authMode = 'traveler';
+    travelerMode = 'login';
+    adminTab = 'overview';
+    closeModal();
+    renderAuth();
+    scrollTopSoon();
+    toast('已退出登录，树洞的门还为你留着。');
+  }
+
+  // ---------------------------------------------------------------- traveler dashboard
+  function renderTraveler(user) {
+    var role = roleOf(user);
+    currentUser = user;
+    currentAdmin = false;
+    updateModeTabs();
+    updateModeBadge();
+    var passLabel = role && role.key !== 'guest' ? 'STAFF PASS' : 'TRAVELER PASS';
+    var roleBlock = '';
+    if (!role) {
+      roleBlock = remoteMode
+        ? '<div class="hint-card" style="margin-top:0">职位信息缺失，请联系管理员处理。</div>'
+        : rolePickerHTML(user);
+    }
+    var info = '<div class="dash-view">' +
+      '<div class="dash-head"><div>' +
+        '<span class="eyebrow">' + passLabel + '</span>' +
+        '<h1>' + esc(user.name) + '，欢迎回来</h1>' +
+        '<p>房间已经为你留好。今天也要在世界树上做个好梦。</p>' +
+      '</div><button type="button" class="logout-btn" data-logout>' + icon('logout') + '退出登录</button></div>' +
+      '<div class="pass-grid">' +
+        (role ? idBadgeHTML(user, role) : pendingBadgeHTML(user)) +
+        roomCardHTML(user, role) +
+      '</div>' +
+      roleBlock +
+      '<div class="info-card"><div class="section-title"><h3>入住信息</h3><span>CHECK-IN DETAILS</span></div><div class="info-grid">' +
+        '<div class="info-item"><span>名称 / NAME</span><b>' + esc(user.name) + '</b></div>' +
+        '<div class="info-item"><span>房间号 / ROOM</span><b>' + esc(user.room) + '</b></div>' +
+        '<div class="info-item"><span>楼层 / FLOOR</span><b>' + user.floor + ' 层</b></div>' +
+        '<div class="info-item"><span>身份 / ROLE</span><b>' + (role ? role.label : '待登记') + '</b></div>' +
+        '<div class="info-item"><span>入住类型 / TYPE</span><b>单人单间</b></div>' +
+        '<div class="info-item"><span>登记时间 / SINCE</span><b>' + esc(formatDate(user.createdAt)) + '</b></div>' +
+        '<div class="info-item"><span>旅馆 / HOTEL</span><b>' + HOTEL.name + '</b></div>' +
+        '<div class="info-item"><span>地址 / ADDRESS</span><b>' + HOTEL.address + '</b></div>' +
+      '</div></div>' +
+      '<div class="panel-foot-note">树洞旅馆 · 世界树1号 · 单人单间 · ' + (remoteMode ? '服务器数据' : '本机数据') + '</div>' +
+      '</div>';
+    viewRoot.innerHTML = info;
+    if (!role && !remoteMode) bindLocalRoleSelection(user);
+  }
+
+  function idBadgeHTML(user, role) {
+    return '<article class="id-badge role-tone-' + role.tone + '">' +
+      '<div class="lanyard-slot"></div>' +
+      '<div class="badge-head"><span class="mini-tree">' + icon('tree') + '</span><b>树洞旅馆</b><span>IDENTITY PASS</span></div>' +
+      '<div class="badge-body"><div class="badge-photo">' + role.emoji + '</div><div class="badge-person"><small>NAME / 姓名</small><h3>' + esc(user.name) + '</h3><span class="role-pill">' + role.emoji + ' ' + role.label + '</span></div></div>' +
+      '<div class="badge-meta"><span>NO. TH-' + esc(user.room) + '</span><span>世界树1号</span></div>' +
+      '<div class="barcode" aria-hidden="true"></div>' +
+      '</article>';
+  }
+
+  function pendingBadgeHTML(user) {
+    return '<article class="id-badge badge-pending">' +
+      '<div class="lanyard-slot"></div>' +
+      '<div class="badge-head"><span class="mini-tree">' + icon('tree') + '</span><b>树洞旅馆</b><span>IDENTITY PASS</span></div>' +
+      '<div class="badge-body"><div class="badge-photo">?</div><div class="badge-person"><small>NAME / 姓名</small><h3>' + esc(user.name) + '</h3><span class="role-pill">身份待登记</span></div></div>' +
+      '<div class="badge-meta"><span>NO. TH-' + esc(user.room) + '</span><span>世界树1号</span></div>' +
+      '<div class="barcode" aria-hidden="true"></div>' +
+      '</article>';
+  }
+
+  function roomCardHTML(user, role) {
+    return '<article class="room-card">' +
+      '<div class="room-card-top"><b>树洞旅馆</b><span class="card-chip"></span></div>' +
+      '<div class="room-main"><small>ROOM</small><div class="room-number">' + esc(user.room) + '</div><p>' + user.floor + 'F · 单人单间 · ' + (role && role.key !== 'guest' ? '员工房卡' : '旅客房卡') + '</p></div>' +
+      '<div class="room-bottom"><b>' + esc(user.name) + '</b><span>KEY CARD</span></div>' +
+      '</article>';
+  }
+
+  function rolePickerHTML() {
+    var cards = ROLE_DEFS.map(function (role) {
+      return '<button type="button" class="role-option role-tone-' + role.tone + '" data-role="' + role.key + '">' +
+        '<span class="role-emoji">' + role.emoji + '</span>' +
+        '<span class="role-text"><b>' + role.label + '</b><small>' + role.desc + '</small></span>' +
+        '<span class="role-check">✓</span></button>';
+    }).join('');
+    return '<section class="role-section"><div class="role-intro"><div><h3>补登记你的身份</h3><p>检测到旧版本地账户还没有职位。每个名称只能登记一次，确认后不可更改。</p></div><span class="role-pill" style="background:#eef4e8;color:#4f7049">仅一次</span></div>' +
+      '<div class="role-grid" id="roleGrid">' + cards + '</div>' +
+      '<div class="role-actions"><button type="button" class="primary-btn" id="confirmRole" disabled>确认身份</button><span class="role-msg" id="roleMsg">选一个最像你的身份</span></div>' +
+      '</section>';
+  }
+
+  function bindLocalRoleSelection(user) {
+    selectedRole = null;
+    var grid = document.getElementById('roleGrid');
+    var button = document.getElementById('confirmRole');
+    var message = document.getElementById('roleMsg');
+    if (!grid || !button) return;
+    grid.addEventListener('click', function (event) {
+      var option = event.target.closest('[data-role]');
+      if (!option) return;
+      selectedRole = option.getAttribute('data-role');
+      grid.querySelectorAll('[data-role]').forEach(function (item) { item.classList.toggle('is-selected', item === option); });
+      var role = ROLE_MAP[selectedRole];
+      button.disabled = false;
+      if (message) message.innerHTML = '已选择 <b>' + role.label + '</b>，确认后不可更改';
+    });
+    button.addEventListener('click', function () {
+      if (!selectedRole) return;
+      var record = localFindById(user.id);
+      if (!record) { toast('本地账户不存在。', 'error'); return; }
+      if (record.role) { toast('身份已经登记过了。', 'error'); return; }
+      record.role = selectedRole;
+      saveLocalDB();
+      currentUser = localPublicUser(record);
+      selectedRole = null;
+      renderTraveler(currentUser);
+      scrollTopSoon();
+      toast('身份登记完成，工牌已生成。');
+    });
+  }
+
+  // ---------------------------------------------------------------- admin dashboard
+  async function loadAdmin() {
+    try {
+      var data = remoteMode ? await api('/admin/overview') : localOverview();
+      adminUsers = Array.isArray(data.users) ? data.users : [];
+      adminCheckouts = Array.isArray(data.checkouts) ? data.checkouts : [];
+      adminPasswordIsDefault = Boolean(data.adminPasswordIsDefault);
+      currentAdmin = true;
+      currentUser = null;
+      renderAdmin();
+      return true;
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) {
+        clearToken();
+        writeLocalSession(null);
+        currentAdmin = false;
+        currentUser = null;
+        renderAuth();
+      }
+      toast(error.message, 'error');
+      return false;
+    }
+  }
+
+  function renderAdmin() {
+    updateModeTabs();
+    updateModeBadge();
+    if (adminTab !== 'overview' && adminTab !== 'accounts' && adminTab !== 'history') adminTab = 'overview';
+    var users = adminUsers.slice().sort(function (a, b) { return parseInt(a.room, 10) - parseInt(b.room, 10); });
+    var employees = users.filter(function (user) { return user.role && user.role !== 'guest'; }).length;
+    var guests = users.filter(function (user) { return user.role === 'guest'; }).length;
+    var available = Math.max(0, HOTEL.totalRooms - users.length);
+    var floorsHtml = '';
+    if (!users.length) {
+      floorsHtml = '<div class="empty-state"><span class="empty-emoji">🌱</span>树洞还空着，等待第一位住客办理入住。</div>';
+    } else {
+      for (var floor = 1; floor <= HOTEL.floors; floor++) {
+        var floorUsers = users.filter(function (user) { return user.floor === floor; });
+        floorsHtml += '<div class="floor-group"><div class="floor-head"><span class="floor-pill">' + floor + 'F</span><b>' + (floor * 100 + 1) + ' – ' + (floor * 100 + 99) + '</b><span>' + floorUsers.length + ' 间入住</span></div>';
+        if (!floorUsers.length) {
+          floorsHtml += '<div class="empty-state" style="padding:12px"><span class="empty-emoji">🌙</span>这一层还很安静，暂时没有住客。</div>';
+        } else {
+          floorsHtml += floorUsers.map(function (user) {
+            var role = roleOf(user);
+            return '<div class="occupant-row">' +
+              '<span class="room-badge">' + esc(user.room) + '</span>' +
+              '<div class="occupant-main"><b>' + esc(user.name) + '</b><span>' + esc(formatDate(user.createdAt)) + '</span></div>' +
+              '<span class="occupant-role">' + (role ? role.label : '待登记') + '</span>' +
+              '<span class="row-actions">' +
+                '<button type="button" class="small-btn" data-change-password data-target="user" data-key="' + esc(user.id) + '">改密</button>' +
+                '<button type="button" class="small-btn is-checkout" data-checkout data-id="' + esc(user.id) + '">退房</button>' +
+              '</span>' +
+              '</div>';
+          }).join('');
+        }
+        floorsHtml += '</div>';
+      }
+    }
+
+    var accountRows = users.map(function (user) {
+      var role = roleOf(user);
+      var roleLabel = role ? role.label : '待登记';
+      return '<div class="account-row" data-name="' + esc(user.nameKey) + '" data-room="' + esc(user.room) + '" data-role="' + esc(user.role || 'none') + '">' +
+        '<span class="room-badge">' + esc(user.room) + '</span>' +
+        '<div class="account-main"><b>' + esc(user.name) + '</b><span>' + user.floor + ' 层 · ' + roleLabel + ' · ' + esc(formatDate(user.createdAt)) + '</span></div>' +
+        '<span class="account-role">' + roleLabel + '</span>' +
+        '<button type="button" class="small-btn" data-change-password data-target="user" data-key="' + esc(user.id) + '">改密</button>' +
+        '</div>';
+    }).join('');
+
+    var overviewHtml = '<section class="room-section"><div class="section-title"><h3>已入住房间</h3><span>OCCUPIED ROOMS · ' + users.length + '</span></div>' + floorsHtml + '</section>';
+    var accountsHtml;
+    if (!users.length) {
+      accountsHtml = '<section class="room-section"><div class="section-title"><h3>账户管理</h3><span>ACCOUNTS · 0</span></div><div class="empty-state"><span class="empty-emoji">🪪</span>还没有账户，先去注册第一位住客吧。</div></section>';
+    } else {
+      var roleFilterOptions = '<option value="all">全部职位</option>' +
+        ROLE_DEFS.map(function (role) { return '<option value="' + role.key + '">' + role.emoji + ' ' + role.label + '</option>'; }).join('') +
+        '<option value="none">待登记</option>';
+      accountsHtml = '<section class="room-section"><div class="section-title"><h3>账户管理</h3><span>ACCOUNTS · ' + users.length + '</span></div>' +
+        '<div class="admin-tools"><label class="search-box">' + icon('search') + '<input id="adminSearch" type="search" placeholder="搜索姓名或房号" autocomplete="off"></label>' +
+        '<select id="adminRoleFilter" class="admin-select" aria-label="按职位筛选">' + roleFilterOptions + '</select></div>' +
+        '<div class="account-summary" id="accountSummary">共 ' + users.length + ' 位住客</div>' +
+        '<div class="account-list" id="adminAccountList">' + accountRows + '</div>' +
+        '<div class="account-empty" id="accountEmpty">没有找到匹配的住客，换个关键词试试。</div>' +
+        '</section>';
+    }
+
+    var checkoutRows = adminCheckouts.map(function (item) {
+      var role = ROLE_MAP[item.role];
+      return '<div class="account-row history-row">' +
+        '<span class="room-badge">' + esc(item.room) + '</span>' +
+        '<div class="account-main"><b>' + esc(item.name) + '</b><span>' + (role ? role.label : '—') + ' · 入住 ' + esc(formatDate(item.checkInAt)) + ' · 退房 ' + esc(formatDate(item.checkedOutAt)) + '</span></div>' +
+        '<span class="account-role">已退房</span>' +
+        '</div>';
+    }).join('');
+    var historyHtml = '<section class="room-section"><div class="section-title"><h3>退房记录</h3><span>CHECK-OUTS · ' + adminCheckouts.length + '</span></div>' +
+      (adminCheckouts.length
+        ? '<div class="account-list">' + checkoutRows + '</div>'
+        : '<div class="empty-state"><span class="empty-emoji">🧳</span>还没有退房记录。办理退房后会保留入住与退房时间。</div>') +
+      '</section>';
+
+    viewRoot.innerHTML = '<div class="dash-view">' +
+      '<div class="dash-head"><div><span class="eyebrow">ADMIN CONSOLE</span><h1>管理员后台</h1><p>' + HOTEL.name + ' · ' + HOTEL.address + ' · 共 ' + HOTEL.floors + ' 层 ' + HOTEL.totalRooms + ' 间房</p></div><button type="button" class="logout-btn" data-logout>' + icon('logout') + '退出</button></div>' +
+      (adminPasswordIsDefault ? '<div class="admin-banner">🔔 <span>管理员仍在使用<b>初始密码</b>，建议尽快修改。</span></div>' : '') +
+      '<div class="stats-grid">' +
+        '<div class="stat-card"><span class="stat-icon">🏡</span><b>' + users.length + '</b><span>在住人数</span></div>' +
+        '<div class="stat-card"><span class="stat-icon">🛏️</span><b>' + available + '</b><span>空房</span></div>' +
+        '<div class="stat-card"><span class="stat-icon">🧑‍🍳</span><b>' + employees + '</b><span>员工住客</span></div>' +
+        '<div class="stat-card"><span class="stat-icon">🧳</span><b>' + guests + '</b><span>旅客住客</span></div>' +
+      '</div>' +
+      '<div class="admin-account"><div><h3>管理员账户 · admin</h3><p>所有账户密码均可在这里修改；修改后立即生效。</p></div><button type="button" class="small-btn" data-change-password data-target="admin">修改密码</button></div>' +
+      '<div class="admin-tabs" role="tablist" aria-label="后台栏目">' +
+        '<button type="button" class="admin-tab ' + (adminTab === 'overview' ? 'is-active' : '') + '" data-admin-tab="overview" role="tab" aria-selected="' + (adminTab === 'overview') + '">入住总览<span class="admin-tab-count">' + users.length + '</span></button>' +
+        '<button type="button" class="admin-tab ' + (adminTab === 'accounts' ? 'is-active' : '') + '" data-admin-tab="accounts" role="tab" aria-selected="' + (adminTab === 'accounts') + '">账户管理<span class="admin-tab-count">' + users.length + '</span></button>' +
+        '<button type="button" class="admin-tab ' + (adminTab === 'history' ? 'is-active' : '') + '" data-admin-tab="history" role="tab" aria-selected="' + (adminTab === 'history') + '">退房记录<span class="admin-tab-count">' + adminCheckouts.length + '</span></button>' +
+      '</div>' +
+      (adminTab === 'overview' ? overviewHtml : adminTab === 'accounts' ? accountsHtml : historyHtml) +
+      '<div class="panel-foot-note">' + (remoteMode ? '账户与密码保存在服务器数据库；' : '账户与密码保存在当前浏览器；') + '仅管理员可提交修改。</div>' +
+      '</div>';
+  }
+
+  function filterAdminAccounts() {
+    var input = document.getElementById('adminSearch');
+    var roleSelect = document.getElementById('adminRoleFilter');
+    var rows = document.querySelectorAll('#adminAccountList .account-row');
+    if (!rows.length) return;
+    var query = trimName(input ? input.value : '').toLowerCase();
+    var role = roleSelect ? roleSelect.value : 'all';
+    var visible = 0;
+    Array.prototype.forEach.call(rows, function (row) {
+      var name = (row.getAttribute('data-name') || '').toLowerCase();
+      var room = row.getAttribute('data-room') || '';
+      var rowRole = row.getAttribute('data-role') || 'none';
+      var matchText = !query || name.indexOf(query) >= 0 || room.indexOf(query) >= 0;
+      var matchRole = role === 'all' || rowRole === role;
+      var show = matchText && matchRole;
+      row.hidden = !show;
+      if (show) visible++;
+    });
+    var summary = document.getElementById('accountSummary');
+    if (summary) summary.textContent = '显示 ' + visible + ' / 共 ' + rows.length + ' 位住客';
+    var empty = document.getElementById('accountEmpty');
+    if (empty) empty.classList.toggle('is-show', visible === 0);
+  }
+
+  // ---------------------------------------------------------------- password modal
+  function openPasswordModal(targetId, isAdmin) {
+    var user = isAdmin ? null : adminUsers.find(function (item) { return item.id === targetId; });
+    if (!isAdmin && !user) { toast('账户不存在。', 'error'); return; }
+    pendingPasswordTarget = isAdmin ? { admin: true } : { admin: false, id: targetId };
+    var title = isAdmin ? '修改管理员密码' : '修改「' + esc(user.name) + '」的密码';
+    var sub = isAdmin ? '修改后请使用新密码进入管理员后台。' : '该账户下次登录需使用新密码。';
+    modalRoot.innerHTML = '<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">' +
+      '<button type="button" class="modal-close" data-close-modal aria-label="关闭">×</button>' +
+      '<h2 id="modalTitle">' + title + '</h2><p>' + sub + '</p>' +
+      '<form class="form" id="passwordForm" novalidate>' +
+        '<div class="field"><label for="newPassword">新密码 <span>至少六位</span></label><div class="input-wrap"><span class="field-icon">' + icon('lock') + '</span><input id="newPassword" name="newPassword" type="password" autocomplete="new-password" placeholder="至少六位" maxlength="64"><button type="button" class="pwd-toggle" data-toggle-password="newPassword" aria-label="显示密码">' + icon('eye') + '</button></div></div>' +
+        '<div class="field"><label for="confirmPassword">确认新密码</label><div class="input-wrap"><span class="field-icon">' + icon('lock') + '</span><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="再输入一次" maxlength="64"><button type="button" class="pwd-toggle" data-toggle-password="confirmPassword" aria-label="显示密码">' + icon('eye') + '</button></div></div>' +
+        '<div class="form-error" id="modalError" role="alert"></div>' +
+        '<div class="modal-actions"><button type="button" class="ghost-btn" data-close-modal>取消</button><button type="submit" class="primary-btn">保存新密码</button></div>' +
+      '</form></div>';
+    modalRoot.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () {
+      var input = document.getElementById('newPassword');
+      if (input) input.focus();
+    }, 80);
+  }
+
+  function closeModal() {
+    modalRoot.classList.remove('is-open');
+    modalRoot.innerHTML = '';
+    document.body.style.overflow = '';
+    pendingPasswordTarget = null;
+    pendingCheckoutTarget = null;
+  }
+
+  function openCheckoutModal(userId) {
+    var user = adminUsers.find(function (item) { return item.id === userId; });
+    if (!user) { toast('住客不存在或已经退房。', 'error'); return; }
+    var role = roleOf(user);
+    pendingCheckoutTarget = { id: userId };
+    modalRoot.innerHTML = '<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">' +
+      '<button type="button" class="modal-close" data-close-modal aria-label="关闭">×</button>' +
+      '<h2 id="modalTitle">办理退房</h2>' +
+      '<p>确认让这位住客退房吗？退房后房间会重新变为空房。</p>' +
+      '<div class="checkout-summary"><span class="checkout-room">' + esc(user.room) + '</span><b>' + esc(user.name) + '</b> · ' + (role ? role.emoji + ' ' + role.label : '待登记') + '<br>入住时间：' + esc(formatDate(user.createdAt)) + '<br>房间释放、账户停用，退房记录会保留。</div>' +
+      '<form class="form" id="checkoutForm" novalidate>' +
+        '<div class="form-error" id="checkoutError" role="alert"></div>' +
+        '<div class="modal-actions"><button type="button" class="ghost-btn" data-close-modal>取消</button><button type="submit" class="primary-btn is-danger">确认退房</button></div>' +
+      '</form></div>';
+    modalRoot.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  async function handleCheckout(form) {
+    if (!pendingCheckoutTarget) return;
+    var errorEl = document.getElementById('checkoutError');
+    setError(errorEl, '');
+    setBusy(form, true, '办理中…');
+    try {
+      if (remoteMode) {
+        await api('/admin/users/' + encodeURIComponent(pendingCheckoutTarget.id) + '/checkout', { method: 'POST' });
+      } else {
+        localCheckoutUser(pendingCheckoutTarget.id);
+      }
+      closeModal();
+      await loadAdmin();
+      toast('已办理退房，房间已释放，记录已保存。');
+    } catch (error) {
+      setError(errorEl, error.message);
+      if (form.isConnected) setBusy(form, false);
+    }
+  }
+
+  async function handlePasswordSave(form) {
+    var password = form.querySelector('#newPassword').value;
+    var confirm = form.querySelector('#confirmPassword').value;
+    var errorEl = document.getElementById('modalError');
+    if (!password || password.length < 6) { setError(errorEl, '密码至少需要 6 位。'); return; }
+    if (password !== confirm) { setError(errorEl, '两次输入的密码不一致。'); return; }
+    if (!pendingPasswordTarget) return;
+    setError(errorEl, '');
+    setBusy(form, true, '保存中…');
+    try {
+      if (pendingPasswordTarget.admin) {
+        if (remoteMode) {
+          await api('/admin/password', { method: 'PATCH', body: { newPassword: password } });
+        } else {
+          localUpdateAdminPassword(password);
+        }
+        closeModal();
+        await loadAdmin();
+        toast('管理员密码已更新。');
+      } else {
+        if (remoteMode) {
+          await api('/admin/users/' + encodeURIComponent(pendingPasswordTarget.id) + '/password', {
+            method: 'PATCH',
+            body: { newPassword: password }
+          });
+        } else {
+          localUpdateUserPassword(pendingPasswordTarget.id, password);
+        }
+        closeModal();
+        await loadAdmin();
+        toast('账户密码已更新。');
+      }
+    } catch (error) {
+      setError(errorEl, error.message);
+      if (form.isConnected) setBusy(form, false);
+    }
+  }
+
+  // ---------------------------------------------------------------- events
+  document.getElementById('modeTabs').addEventListener('click', function (event) {
+    var tab = event.target.closest('[data-mode]');
+    if (!tab || currentUser || currentAdmin) return;
+    authMode = tab.getAttribute('data-mode');
+    travelerMode = 'login';
+    renderAuth();
+  });
+
+  viewRoot.addEventListener('click', function (event) {
+    var modeBtn = event.target.closest('[data-traveler-mode]');
+    if (modeBtn) {
+      travelerMode = modeBtn.getAttribute('data-traveler-mode');
+      renderAuth();
+      return;
+    }
+    var adminTabBtn = event.target.closest('[data-admin-tab]');
+    if (adminTabBtn) {
+      adminTab = adminTabBtn.getAttribute('data-admin-tab');
+      renderAdmin();
+      return;
+    }
+    var toggle = event.target.closest('[data-toggle-password]');
+    if (toggle) {
+      var input = document.getElementById(toggle.getAttribute('data-toggle-password'));
+      if (input) {
+        var showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        toggle.innerHTML = icon(showing ? 'eye' : 'eyeOff');
+        toggle.setAttribute('aria-label', showing ? '显示密码' : '隐藏密码');
+      }
+      return;
+    }
+    if (event.target.closest('[data-logout]')) { logout(); return; }
+    var checkoutBtn = event.target.closest('[data-checkout]');
+    if (checkoutBtn) {
+      openCheckoutModal(checkoutBtn.getAttribute('data-id'));
+      return;
+    }
+    var pwdBtn = event.target.closest('[data-change-password]');
+    if (pwdBtn) {
+      var targetType = pwdBtn.getAttribute('data-target');
+      openPasswordModal(pwdBtn.getAttribute('data-key'), targetType === 'admin');
+      return;
+    }
+    if (event.target.closest('[data-close-modal]')) { closeModal(); return; }
+  });
+
+  viewRoot.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var form = event.target;
+    if (form.id === 'loginForm') { authError(''); handleLogin(form); }
+    else if (form.id === 'registerForm') { authError(''); handleRegister(form); }
+    else if (form.id === 'adminForm') { authError(''); handleAdminLogin(form); }
+  });
+
+  viewRoot.addEventListener('input', function (event) {
+    if (event.target.closest('#registerForm') || event.target.closest('#loginForm') || event.target.closest('#adminForm')) authError('');
+    if (event.target.id === 'regRoom') updateRoomStatus(event.target.value);
+    if (event.target.id === 'adminSearch') filterAdminAccounts();
+  });
+
+  viewRoot.addEventListener('change', function (event) {
+    if (event.target.id === 'regRole') {
+      updateRoleHint();
+      authError('');
+    }
+    if (event.target.id === 'adminRoleFilter') filterAdminAccounts();
+  });
+
+  modalRoot.addEventListener('click', function (event) {
+    if (event.target === modalRoot || event.target.closest('[data-close-modal]')) { closeModal(); return; }
+    var toggle = event.target.closest('[data-toggle-password]');
+    if (toggle) {
+      var input = document.getElementById(toggle.getAttribute('data-toggle-password'));
+      if (input) {
+        var showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        toggle.innerHTML = icon(showing ? 'eye' : 'eyeOff');
+      }
+    }
+  });
+
+  modalRoot.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (event.target.id === 'passwordForm') handlePasswordSave(event.target);
+    if (event.target.id === 'checkoutForm') handleCheckout(event.target);
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeModal();
+  });
+
+  // ---------------------------------------------------------------- boot
+  async function boot() {
+    viewRoot.innerHTML = '<div class="auth-view"><div class="auth-head"><span class="eyebrow">TREE HOLLOW INN</span><h1>正在推开树洞的门…</h1><p>正在确认使用服务器数据还是本机数据。</p></div><div class="hint-card">首次加载需要一点点时间。</div></div>';
+    updateModeTabs();
+    updateModeBadge();
+
+    await detectRemoteMode();
+    modeReady = true;
+    updateModeBadge();
+    renderAuth();
+
+    if (remoteMode) {
+      if (!token) return;
+      try {
+        var me = await api('/me');
+        if (me.type === 'admin') {
+          currentAdmin = true;
+          currentUser = null;
+          await loadAdmin();
+        } else {
+          currentUser = me.user;
+          currentAdmin = false;
+          renderTraveler(currentUser);
+        }
+      } catch (error) {
+        if (error.status === 401) clearToken();
+        currentUser = null;
+        currentAdmin = false;
+        renderAuth();
+        if (error.status !== 401) toast(error.message, 'error');
+      }
+      return;
+    }
+
+    var localSession = readLocalSession();
+    if (!localSession) return;
+    if (localSession.type === 'admin') {
+      currentAdmin = true;
+      currentUser = null;
+      await loadAdmin();
+      return;
+    }
+    var localUser = localFindByNameKey(localSession.nameKey);
+    if (!localUser) {
+      writeLocalSession(null);
+      renderAuth();
+      return;
+    }
+    currentUser = localPublicUser(localUser);
+    currentAdmin = false;
+    renderTraveler(currentUser);
+  }
+
+  boot();
+})();
+
+</script>
+</body>
+</html>
