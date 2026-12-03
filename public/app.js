@@ -690,11 +690,16 @@
     if (!role && !remoteMode) bindLocalRoleSelection(user);
   }
 
+  function avatarFrameHTML(content) {
+    return '<div class="avatar-frame"><div class="badge-photo">' + content + '</div>' +
+      '<img class="avatar-frame-img" src="./assets/avatar-frame.webp" alt="" aria-hidden="true" draggable="false"></div>';
+  }
+
   function idBadgeHTML(user, role) {
     return '<article class="id-badge role-tone-' + role.tone + '">' +
       '<div class="lanyard-slot"></div>' +
       '<div class="badge-head"><span class="mini-tree">' + icon('tree') + '</span><b>树洞旅馆</b><span>IDENTITY PASS</span></div>' +
-      '<div class="badge-body"><div class="badge-photo">' + role.emoji + '</div><div class="badge-person"><small>NAME / 姓名</small><h3>' + esc(user.name) + '</h3><span class="role-pill">' + role.emoji + ' ' + role.label + '</span></div></div>' +
+      '<div class="badge-body">' + avatarFrameHTML(role.emoji) + '<div class="badge-person"><small>NAME / 姓名</small><h3>' + esc(user.name) + '</h3><span class="role-pill">' + role.emoji + ' ' + role.label + '</span></div></div>' +
       '<div class="badge-meta"><span>NO. TH-' + esc(user.room) + '</span><span>世界树1号</span></div>' +
       '<div class="barcode" aria-hidden="true"></div>' +
       '</article>';
@@ -704,7 +709,7 @@
     return '<article class="id-badge badge-pending">' +
       '<div class="lanyard-slot"></div>' +
       '<div class="badge-head"><span class="mini-tree">' + icon('tree') + '</span><b>树洞旅馆</b><span>IDENTITY PASS</span></div>' +
-      '<div class="badge-body"><div class="badge-photo">?</div><div class="badge-person"><small>NAME / 姓名</small><h3>' + esc(user.name) + '</h3><span class="role-pill">身份待登记</span></div></div>' +
+      '<div class="badge-body">' + avatarFrameHTML('?') + '<div class="badge-person"><small>NAME / 姓名</small><h3>' + esc(user.name) + '</h3><span class="role-pill">身份待登记</span></div></div>' +
       '<div class="badge-meta"><span>NO. TH-' + esc(user.room) + '</span><span>世界树1号</span></div>' +
       '<div class="barcode" aria-hidden="true"></div>' +
       '</article>';
@@ -1109,7 +1114,7 @@
 
   // ---------------------------------------------------------------- boot
   async function boot() {
-    viewRoot.innerHTML = '<div class="auth-view"><div class="auth-head"><span class="eyebrow">TREE HOLLOW INN</span><h1>正在推开树洞的门…</h1><p>正在确认使用服务器数据还是本机数据。</p></div><div class="hint-card">首次加载需要一点点时间。</div></div>';
+    viewRoot.innerHTML = '<div class="auth-view"><div class="auth-head"><span class="eyebrow">AVALON TREEHOLE INN</span><h1>正在推开树洞的门…</h1><p>正在确认使用服务器数据还是本机数据。</p></div><div class="hint-card">首次加载需要一点点时间。</div></div>';
     updateModeTabs();
     updateModeBadge();
 
